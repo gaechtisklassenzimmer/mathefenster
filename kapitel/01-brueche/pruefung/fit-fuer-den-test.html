@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Fit für den Test: Brüche – Mathefenster</title>
+<link rel="icon" href="../../../assets/logo/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="../../../assets/logo/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../../../assets/logo/apple-touch-icon.png">
+</head><body>
+<style>
+.zur{margin:16px 0 0}.zur a{color:var(--akzent);text-decoration:none;font-weight:600}
+/* Eine Spalte; Sternenstand oben angeheftet; pro Lernziel eine Karte. Farben aus dem Logo mathefenster */
+:root{--bg:#f5f8f7;--karte:#fff;--text:#2b3643;--leise:#5b6672;--akzent:#23766a;--akzent-text:#fff;--akzent-hell:#e1f4f0;--linie:#d6e2df;
+--gut:#1f7a4d;--gut-hell:#e2f3e8;--falsch:#b0412b;--falsch-hell:#fbe8e3;--stern:#d9932b;
+--f1:#41b3a3;--f2:#e27d60;--f3:#c38d9e;--f4:#e8a87c;--f5:#85dccb;
+--titel:"Segoe UI",system-ui,sans-serif;--lauf:Calibri,"Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d252f;--karte:#2b3643;--text:#eef3f2;--leise:#b2bdc4;--akzent:#85dccb;--akzent-text:#2b3643;--akzent-hell:#2f4a4a;--linie:#3e4b5a;--gut:#7fd8a6;--gut-hell:#24463a;--falsch:#f2a18d;--falsch-hell:#4a3133;--stern:#f0b95a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d252f;--karte:#2b3643;--text:#eef3f2;--leise:#b2bdc4;--akzent:#85dccb;--akzent-text:#2b3643;--akzent-hell:#2f4a4a;--linie:#3e4b5a;--gut:#7fd8a6;--gut-hell:#24463a;--falsch:#f2a18d;--falsch-hell:#4a3133;--stern:#f0b95a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font:18px/1.5 var(--lauf)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 60px}
+h1,h2,.titel{font-family:var(--titel);text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,2.8rem);line-height:1.1;margin:28px 0 6px}
+h1 span{color:var(--akzent)}
+.kap{margin:28px 0 -24px;color:var(--leise);font-weight:700}
+.lead{color:var(--leise);margin:0 0 8px}
+.stand{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--linie);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.gesamt{font-family:var(--titel);font-weight:700;font-size:1.5rem}
+.gesamt i,.lzs i,.plus{color:var(--stern);font-style:normal}
+.sprung{display:flex;gap:6px;flex-wrap:wrap}
+.sprung button{width:36px;height:36px;padding:0;border-radius:50%}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:14px;margin-top:22px;overflow:hidden;scroll-margin-top:80px}
+.lzk{border-top:8px solid var(--c);padding:14px 18px 0}
+.lzk .zeile{display:flex;justify-content:space-between;gap:12px;color:var(--leise);font-size:.95rem}
+.lzs{font-weight:700;color:var(--text);white-space:nowrap}
+h2{font-size:1.28rem;margin:4px 0 6px;line-height:1.3}
+.merk{margin:0;color:var(--leise)}
+.niv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-bottom:1px solid var(--linie)}
+.niv span{margin-right:4px;font-weight:700}
+button{font:600 1rem var(--titel);color:var(--text);background:transparent;border:2px solid var(--linie);border-radius:9px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--akzent)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+button.pri,button[aria-pressed="true"]{background:var(--akzent);border-color:var(--akzent);color:var(--akzent-text)}
+button:disabled{cursor:default;opacity:.85}
+.niv button{min-width:46px}
+ol{list-style:none;margin:0;padding:0 18px}
+li{padding:14px 0;border-bottom:1px solid var(--linie)}
+li.gut{background:var(--gut-hell);box-shadow:0 0 0 18px var(--gut-hell);clip-path:inset(0 -18px)}
+li.schlecht{background:var(--falsch-hell);box-shadow:0 0 0 18px var(--falsch-hell);clip-path:inset(0 -18px)}
+.ant{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+input{font:inherit;width:5.2em;text-align:center;border:2px solid var(--linie);border-radius:8px;padding:6px;background:var(--bg);color:var(--text)}
+input:disabled{opacity:1;-webkit-text-fill-color:var(--text)}
+.f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin:0 3px}
+.f>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.f.in input{width:4.4em}.f.in>span:first-child{border-bottom-width:3px;padding:0 0 5px;margin-bottom:5px}
+.marke{font-weight:700}
+.gut .marke{color:var(--gut)}.schlecht .marke{color:var(--falsch)}
+.lsg{margin:8px 0 0;padding:8px 12px;border:1px dashed var(--linie);border-radius:8px}
+.fuss{display:flex;gap:8px;flex-wrap:wrap;padding:14px 18px 18px}
+.msg{margin:0;padding:0 18px 14px;font-weight:700}
+svg{display:block;margin-top:8px;max-width:100%}
+.klein{color:var(--leise);font-size:.95rem;margin-top:24px}
+@media (prefers-reduced-motion:no-preference){.gesamt.neu{animation:hupf .5s ease}@keyframes hupf{50%{transform:scale(1.2)}}}
+</style>
+<div class="wrap">
+<p class="zur"><a href="../index.html">← Zurück zum Kapitel</a></p>
+<p class="kap">Kapitel 1: Brüche</p>
+<h1>Fit für den <span>Test</span></h1>
+<p class="lead">Wähle bei jedem Lernziel dein Niveau, löse die Aufgaben und sammle Sterne. Eine richtige Aufgabe gibt so viele Sterne wie das Niveau: Niveau I 1&nbsp;Stern, Niveau V 5&nbsp;Sterne.</p>
+<div class="stand"><div class="gesamt" id="gesamt" aria-live="polite"></div><nav class="sprung" id="sprung" aria-label="Zu den Lernzielen"></nav></div>
+<main id="main"></main>
+<p class="klein">Hast du die Lösungen geöffnet, gibt es für diese Aufgaben keine Sterne mehr. Mit «Neue Aufgaben» geht es weiter. Es wird nichts gespeichert: Beim Schliessen oder Neuladen der Seite beginnt der Sternenstand wieder bei 0.</p>
+</div>
+<script>
+const R=['I','II','III','IV','V'];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[rnd(0,a.length-1)];
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gg=(a,b)=>b?gg(b,a%b):a, kgv=(a,b)=>a*b/gg(a,b);
+const fr=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const kz=(a,b)=>{const g=gg(a,b)||1;return [a/g,b/g]};
+const zahl=x=>String(Math.round(x*1000)/1000);
+// Zähler und Nenner eines echten, gekürzten Bruchs
+function echt(ns){for(;;){const n=pick(ns),z=rnd(1,n-1);if(gg(z,n)===1)return [z,n]}}
+function bar(z,n){const w=264/n;let s='<svg width="266" height="34" viewBox="0 0 266 34" role="img" aria-label="Streifen mit '+n+' Teilen, davon '+z+' gefärbt">';
+for(let i=0;i<n;i++)s+=`<rect x="${1+i*w}" y="1" width="${w}" height="32" fill="${i<z?'#41b3a3':'#fff'}" stroke="#2b3643" stroke-width="1.5"/>`;return s+'</svg>'}
+function kreis(z,n){let s='<svg width="110" height="110" viewBox="-52 -52 104 104" role="img" aria-label="Kreis mit '+n+' Teilen, davon '+z+' gefärbt">';
+for(let i=0;i<n;i++){const p=j=>{const w=2*Math.PI*j/n-Math.PI/2;return 50*Math.cos(w)+' '+50*Math.sin(w)};s+=`<path d="M0 0L${p(i)}A50 50 0 0 1 ${p(i+1)}Z" fill="${i<z?'#e27d60':'#fff'}" stroke="#2b3643" stroke-width="1.5"/>`}return s+'</svg>'}
+// Aufgabentypen: br = Bruch (exakt: genau diese Schreibweise), nu = Zahl, wa = Auswahl
+const br=(q,z,n,weg,exakt)=>({t:'br',q,z,n,weg,exakt,sol:fr(z,n)});
+const nu=(q,v,weg,einheit='')=>({t:'nu',q,v,weg,einheit,sol:zahl(v)+' '+einheit});
+const wa=(q,opt,v,weg,sol)=>({t:'wa',q,opt,v,weg,sol:sol||v});
+const vz=(a,b,c,d)=>a*d<c*b?'<':a*d>c*b?'>':'=';
+const vgl=(a,b,c,d,weg,bild)=>wa(`Setze ein: ${fr(a,b)} ☐ ${fr(c,d)}`+(bild?bar(a,b)+bar(c,d):''),['<','=','>'],vz(a,b,c,d),weg,`${fr(a,b)} ${vz(a,b,c,d)} ${fr(c,d)}`);
+function sumBr(q,z,n,weg){return br(q+' Kürze, wenn möglich.',...kz(z,n),weg)}
+function plusminus(a,b,c,d,bild){const h=kgv(b,d);let x=a*(h/b),y=c*(h/d),m=Math.random()<.5;if(x===y)m=false;
+if(m&&x<y){[a,b,c,d]=[c,d,a,b];[x,y]=[y,x]}const r=m?x-y:x+y,op=m?'−':'+';
+return sumBr(`Rechne: ${fr(a,b)} ${op} ${fr(c,d)} =`+(bild?bar(a,b)+bar(c,d):''),r,h,(b===d?'Die Nenner sind gleich: nur die Zähler rechnen. ':`Zuerst gleichnamig machen: ${fr(x,h)} ${op} ${fr(y,h)}. `)+`Ergebnis ${fr(r,h)}.`)}
+
+const LZ=[
+{titel:'Ich kann Brüche erweitern und kürzen.',c:'var(--f1)',merk:'Erweitern und kürzen: Zähler und Nenner mit derselben Zahl mal oder geteilt. Der Wert bleibt gleich.',g:[
+()=>{const n=pick([3,4,5,6,8]),z=rnd(1,n-1);return br('Welcher Bruch ist gefärbt?'+pick([bar,kreis])(z,n),z,n,`${n} gleiche Teile, ${z} davon gefärbt.`)},
+()=>{const [z,n]=echt([3,4,5,6,8]),k=rnd(2,6);return Math.random()<.5?br(`Erweitere ${fr(z,n)} mit ${k}.`,z*k,n*k,`Zähler und Nenner mal ${k}.`,true):br(`Kürze ${fr(z*k,n*k)} mit ${k}.`,z,n,`Zähler und Nenner geteilt durch ${k}.`,true)},
+()=>{const [z,n]=echt([3,4,5,6,8,9]),k=rnd(3,8);return Math.random()<.5?br(`Kürze ${fr(z*k,n*k)} so weit wie möglich.`,z,n,`Der grösste gemeinsame Teiler ist ${k}.`,true):nu(`Welche Zahl fehlt? ${fr(z,n)} = ${fr('?',n*k)}`,z*k,`Der Nenner wurde mit ${k} erweitert, der Zähler auch.`)},
+()=>{const [z,n]=echt([5,6,7,8,9,11,12]),k=pick([12,14,15,16,18,21,24]);if(Math.random()<.5)return br(`Kürze ${fr(z*k,n*k)} so weit wie möglich.`,z,n,`Gekürzt mit ${k}, auch in mehreren Schritten möglich.`,true);const a=rnd(2,5),b=rnd(6,9);return nu(`Welche Zahl fehlt? ${fr(z*a,n*a)} = ${fr(z*b,'?')}`,n*b,`Zuerst kürzen zu ${fr(z,n)}, dann mit ${b} erweitern.`)},
+()=>{const [z,n]=echt([3,4,5,7,8,9]),k=rnd(4,12);return br(`Ein Bruch ist gleich gross wie ${fr(z,n)}. Zähler und Nenner zusammen ergeben ${(z+n)*k}. Welcher Bruch ist es?`,z*k,n*k,`${z} + ${n} = ${z+n}. ${(z+n)*k} : ${z+n} = ${k}, also mit ${k} erweitern.`,true)}
+]},
+{titel:'Ich kann Brüche vergleichen.',c:'var(--f2)',merk:'Gleicher Nenner: Der grössere Zähler gewinnt. Gleicher Zähler: Der kleinere Nenner gewinnt. Sonst zuerst gleichnamig machen.',g:[
+()=>{const n=pick([4,5,6,8]);const a=rnd(1,n-1);let c=rnd(1,n-1);if(c===a&&Math.random()<.85)c=a%(n-1)+1;return vgl(a,n,c,n,'Vergleiche die gefärbten Längen.',true)},
+()=>{if(Math.random()<.5){const n=pick([5,7,9,11]),a=rnd(1,n-1);let c=rnd(1,n-1);if(c===a)c=a%(n-1)+1;return vgl(a,n,c,n,'Gleicher Nenner: Zähler vergleichen.')}const z=rnd(1,3),m=mix([4,5,6,7,9,11]);return vgl(z,m[0],z,m[1],'Gleicher Zähler: Je grösser der Nenner, desto kleiner die Stücke.')},
+()=>{const [a,b]=echt([3,4,5,6]),k=rnd(2,4),c=Math.max(1,Math.min(b*k-1,a*k+pick([-1,0,1])));return vgl(a,b,c,b*k,`${fr(a,b)} = ${fr(a*k,b*k)}, jetzt die Zähler vergleichen.`)},
+()=>{let p,q;do{p=echt([3,4,5,6,7,8,9]);q=echt([3,4,5,6,7,8,9])}while(p[1]===q[1]);const h=kgv(p[1],q[1]);return vgl(...p,...q,`Gleichnamig: ${fr(p[0]*h/p[1],h)} und ${fr(q[0]*h/q[1],h)}.`)},
+()=>{let l;do{l=[echt([3,4,5,6]),echt([8,9,10,12]),echt([5,7,8,9])]}while(new Set(l.map(x=>x[0]/x[1])).size<3);const max=Math.random()<.5,w=l.reduce((a,b)=>(max?b[0]/b[1]>a[0]/a[1]:b[0]/b[1]<a[0]/a[1])?b:a);return wa(`Welcher Bruch ist der ${max?'grösste':'kleinste'}?`,l.map(x=>fr(...x)),l.indexOf(w),`Als Dezimalzahlen: ${l.map(x=>fr(...x)+' ≈ '+zahl(x[0]/x[1])).join(', ')}.`,fr(...w))}
+]},
+{titel:'Ich kann Brüche als Dezimalzahl und in Prozent schreiben.',c:'var(--f3)',merk:'Der Bruchstrich bedeutet «geteilt durch». Prozent heisst «von Hundert».',g:[
+()=>{const [z,n]=pick([[1,2],[1,4],[3,4],[1,10],[3,10],[7,10],[1,5],[1,100]]);return nu(`Wie viel Prozent sind ${fr(z,n)}?`,100*z/n,`${fr(z,n)} = ${fr(100*z/n,100)}`,'%')},
+()=>{const [z,n]=echt([2,4,5,10,20]);return nu(`Schreibe ${fr(z,n)} als Dezimalzahl.`,z/n,`${z} : ${n} = ${zahl(z/n)}`)},
+()=>{const p=pick([5,10,15,20,25,30,35,40,45,60,65,75,80,90]),d=Math.random()<.5;return br(`Schreibe ${d?zahl(p/100):p+' %'} als Bruch. Kürze so weit wie möglich.`,...kz(p,100),`${fr(p,100)}, dann kürzen.`,true)},
+()=>{const [z,n]=echt([8,20,25,40,50]),d=Math.random()<.5;return d?nu(`Schreibe ${fr(z,n)} als Dezimalzahl.`,z/n,`${z} : ${n} = ${zahl(z/n)}`):nu(`Wie viel Prozent sind ${fr(z,n)}?`,100*z/n,`${z} : ${n} = ${zahl(z/n)} = ${zahl(100*z/n)} %`,'%')},
+()=>{if(Math.random()<.5){const [z,n]=echt([4,5,8,20]),k=rnd(2,6);return nu(`Von ${n*k} Schüssen trifft Mia ${z*k}. Wie viel Prozent sind das?`,100*z/n,`${fr(z*k,n*k)} = ${fr(z,n)} = ${zahl(100*z/n)} %`,'%')}const p=pick([5,15,35,45]),[z,n]=pick([[1,4],[1,5],[3,10],[2,5]]);return nu(`Wie viel Prozent sind ${zahl(p/100)} + ${fr(z,n)}?`,p+100*z/n,`${p} % + ${100*z/n} %`,'%')}
+]},
+{titel:'Ich kann Brüche addieren und subtrahieren.',c:'var(--f4)',merk:'Nur Brüche mit gleichem Nenner kann man direkt rechnen. Der Nenner bleibt.',g:[
+()=>{const n=pick([5,6,8,10]),a=rnd(1,n-2);return plusminus(a,n,rnd(1,n-1-a),n,true)},
+()=>{const n=pick([7,8,9,11,12,15]);return plusminus(rnd(2,n-1),n,rnd(1,n-1),n)},
+()=>{const [a,b]=echt([2,3,4,5]),k=rnd(2,3),[c]=echt([b*k]);return plusminus(a,b,c,b*k)},
+()=>{const [b,d]=pick([[2,3],[3,4],[2,5],[4,5],[3,5],[4,6],[6,8],[3,8]]);return plusminus(echt([b])[0],b,echt([d])[0],d)},
+()=>{const [a,b]=echt([2,3,4]),[c,d]=echt([3,4,6]),[e,f]=echt([6,8,12]),h=kgv(kgv(b,d),f),r=a*h/b+c*h/d-e*h/f;if(r<=0){const s=a*h/b+c*h/d+e*h/f;return sumBr(`Rechne: ${fr(a,b)} + ${fr(c,d)} + ${fr(e,f)} =`,s,h,`Auf den Nenner ${h}: ${fr(a*h/b,h)} + ${fr(c*h/d,h)} + ${fr(e*h/f,h)}.`)}return sumBr(`Rechne: ${fr(a,b)} + ${fr(c,d)} − ${fr(e,f)} =`,r,h,`Auf den Nenner ${h}: ${fr(a*h/b,h)} + ${fr(c*h/d,h)} − ${fr(e*h/f,h)}.`)}
+]},
+{titel:'Ich kann Brüche multiplizieren und dividieren.',c:'var(--f1)',merk:'Mal: Zähler mal Zähler, Nenner mal Nenner. Geteilt durch einen Bruch: mit dem Kehrwert malrechnen.',g:[
+()=>{const [z,n]=echt([3,5,7,9]),k=rnd(2,4);return sumBr(`Rechne: ${k} · ${fr(z,n)} =`,k*z,n,`Nur der Zähler wird mal ${k} gerechnet.`)},
+()=>{const [a,b]=echt([2,3,4,5]),[c,d]=echt([3,5,7]);return sumBr(`Rechne: ${fr(a,b)} · ${fr(c,d)} =`,a*c,b*d,`${fr(a+' · '+c,b+' · '+d)}`)},
+()=>{if(Math.random()<.5){const [a,b]=echt([3,4,5,7]),k=rnd(2,4);return sumBr(`Rechne: ${fr(a,b)} : ${k} =`,a,b*k,`Durch ${k} teilen heisst mal ${fr(1,k)}.`)}const [a,b]=echt([4,6,8,9]),[c,d]=echt([3,5,10,12]);return sumBr(`Rechne: ${fr(a,b)} · ${fr(c,d)} =`,a*c,b*d,'Vor dem Malrechnen über Kreuz kürzen spart Arbeit.')},
+()=>{const [a,b]=echt([3,4,5,8]),[c,d]=echt([3,4,5,6]);return sumBr(`Rechne: ${fr(a,b)} : ${fr(c,d)} =`,a*d,b*c,`Mit dem Kehrwert: ${fr(a,b)} · ${fr(d,c)}.`)},
+()=>{const [a,b]=echt([3,4,5]),[c,d]=echt([4,5,9]),[e,f]=echt([2,3,8]);return sumBr(`Rechne: ${fr(a,b)} · ${fr(c,d)} : ${fr(e,f)} =`,a*c*f,b*d*e,`Aus : ${fr(e,f)} wird · ${fr(f,e)}.`)}
+]},
+{titel:'Ich kann Anteile von einer Menge berechnen.',c:'var(--f2)',merk:'3/4 von 20 bedeutet: 20 : 4 · 3. Zuerst ein Teil, dann mehrere.',g:[
+()=>{const n=pick([2,3,4,5,10]),k=rnd(2,9);return nu(`Wie viel ist ${fr(1,n)} von ${n*k}?`,k,`${n*k} : ${n} = ${k}`)},
+()=>{const [z,n]=echt([3,4,5,8]),k=rnd(3,12),e=pick(['Franken','Meter','Minuten']);return nu(`Wie viel sind ${fr(z,n)} von ${n*k} ${e}?`,z*k,`${n*k} : ${n} · ${z} = ${z*k}`,e)},
+()=>{const g=pick([24,48,72]),a=pick([3,5]),r=g-g*a/8-g/6;return nu(`Von ${g} Jugendlichen kommen ${fr(a,8)} mit dem Velo und ${fr(1,6)} mit dem Bus. Die anderen gehen zu Fuss. Wie viele gehen zu Fuss?`,r,`Velo ${g*a/8}, Bus ${g/6}. ${g} − ${g*a/8} − ${g/6} = ${r}`)},
+()=>{const [z,n]=echt([3,4,5,8]),k=rnd(4,12);return nu(`${fr(z,n)} einer Strecke sind ${z*k} km. Wie lang ist die ganze Strecke?`,n*k,`${z*k} : ${z} = ${k} (ein Teil), ${k} · ${n} = ${n*k}`,'km')},
+()=>{const [a,b]=pick([[1,3],[1,4],[2,5],[1,5]]),[c,d]=pick([[1,2],[2,3],[3,4],[1,4]]),g=b*d*rnd(3,8),erst=g*a/b,rest=g-erst,zw=rest*c/d;return nu(`Nora hat ${g} Franken. Sie gibt ${fr(a,b)} für Kleider aus und vom Rest ${fr(c,d)} für das Kino. Wie viele Franken bleiben?`,rest-zw,`Kleider ${erst}, Rest ${rest}. Kino ${fr(c,d)} von ${rest} = ${zw}. Es bleiben ${rest-zw}.`,'Franken')}
+]}
+];
+
+// Website-Version: Sterne und Niveaus nur, solange die Seite offen ist (keine gespeicherten Schülerdaten)
+let stand={sterne:LZ.map(()=>0),niv:LZ.map(()=>0)};
+function lade(){return null}
+function sichere(){}
+const aufg=[], $=s=>document.querySelector(s);
+
+function zeigeSterne(neu){const g=stand.sterne.reduce((a,b)=>a+b,0),el=$('#gesamt');el.innerHTML=`<i>★</i> ${g} ${g===1?'Stern':'Sterne'}`;
+if(neu){el.classList.remove('neu');void el.offsetWidth;el.classList.add('neu')}
+stand.sterne.forEach((s,i)=>{const e=$('#s'+i);if(e)e.innerHTML=`<i>★</i> ${s}`})}
+
+function eingabe(a,i,j){const id=`a${i}_${j}`,lab=`Lernziel ${i+1}, Aufgabe ${j+1}`;
+if(a.t==='br')return `<span class="f in"><span><input id="${id}z" inputmode="numeric" autocomplete="off" aria-label="${lab}, Zähler"></span><span><input id="${id}n" inputmode="numeric" autocomplete="off" aria-label="${lab}, Nenner"></span></span>`;
+if(a.t==='nu')return `<input id="${id}" inputmode="decimal" autocomplete="off" aria-label="${lab}"> <span>${a.einheit}</span>`;
+return a.opt.map((o,k)=>`<button type="button" data-wahl="${i},${j},${k}" aria-pressed="false">${o}</button>`).join('')}
+
+function neu(i){const gen=LZ[i].g[stand.niv[i]],l=[],da=new Set();
+for(let v=0;l.length<4&&v<200;v++){const a=gen();if(da.has(a.q)&&v<150)continue;da.add(a.q);l.push(a)}
+aufg[i]=l;
+$('#ol'+i).innerHTML=l.map((a,j)=>`<li id="li${i}_${j}"><div>${a.q}</div><div class="ant">${eingabe(a,i,j)} <span class="marke" id="m${i}_${j}" aria-live="polite"></span></div><p class="lsg" id="l${i}_${j}" hidden>Lösung: ${a.sol}<br>${a.weg}</p></li>`).join('');
+$('#msg'+i).textContent=''}
+
+// Ergebnis: null = leer, true = richtig, Text = falsch mit Hinweis
+function pruef(a,i,j){const w=id=>$('#'+id).value.trim().replace(',','.').replace(/\s|'|%/g,'');
+if(a.t==='wa'){if(a.wahl===undefined)return null;const g=a.opt[0]==='<'?a.opt[a.wahl]:a.wahl;return g===a.v?true:'noch nicht richtig'}
+if(a.t==='nu'){const x=w(`a${i}_${j}`);if(!x)return null;return Math.abs(Number(x)-a.v)<1e-6?true:'noch nicht richtig'}
+const z=w(`a${i}_${j}z`),n=w(`a${i}_${j}n`);if(!z&&!n)return null;const Z=Number(z),N=Number(n);
+if(!N||!Number.isInteger(Z)||!Number.isInteger(N))return 'noch nicht richtig';
+if(Z===a.z&&N===a.n)return true;
+if(Z*a.n===a.z*N)return a.exakt?'Der Wert stimmt. Lies die Aufgabe nochmals: Verlangt ist eine bestimmte Schreibweise.':true;
+return 'noch nicht richtig'}
+
+function sperre(i,j){$('#li'+i+'_'+j).querySelectorAll('input,button').forEach(e=>e.disabled=true)}
+
+function kontrolle(i){lade();let plus=0,leer=0;
+aufg[i].forEach((a,j)=>{if(a.fertig)return;const r=pruef(a,i,j);if(r===null){leer++;return}
+const li=$(`#li${i}_${j}`),m=$(`#m${i}_${j}`),versucht=a.versucht;a.versucht=true;
+if(r===true){a.fertig=true;li.className='gut';
+ const zaehlt=!a.gezeigt&&!(a.t==='wa'&&versucht),n=zaehlt?stand.niv[i]+1:0;plus+=n;
+ m.textContent='✓ richtig'+(n?` (+${n} ★)`:' (ohne Sterne)');sperre(i,j)}
+else{li.className='schlecht';m.textContent='✗ '+r}});
+if(plus){stand.sterne[i]+=plus;sichere();zeigeSterne(true)}
+const ok=aufg[i].filter(a=>a.fertig).length;
+$('#msg'+i).textContent=ok===4?'Alle 4 richtig. Versuche neue Aufgaben oder ein höheres Niveau.':`${ok} von 4 richtig${leer?`, ${leer} noch leer`:''}.`}
+
+$('#main').innerHTML=LZ.map((l,i)=>`<section id="lz${i}" style="--c:${l.c}"><div class="lzk"><div class="zeile"><span>Lernziel ${i+1}</span><span class="lzs" id="s${i}"></span></div><h2>${l.titel}</h2><p class="merk">${l.merk.replace(/3\/4/,fr(3,4))}</p></div>
+<div class="niv" role="group" aria-label="Niveau wählen"><span>Niveau</span>${R.map((r,k)=>`<button type="button" data-niv="${i},${k}" aria-pressed="${k===stand.niv[i]}">${r}</button>`).join('')}</div>
+<ol id="ol${i}"></ol><div class="fuss"><button type="button" class="pri" data-pruef="${i}">Antworten prüfen</button><button type="button" data-neu="${i}">Neue Aufgaben</button><button type="button" data-lsg="${i}">Lösungen anzeigen</button></div><p class="msg" id="msg${i}" role="status"></p></section>`).join('');
+$('#sprung').innerHTML=LZ.map((l,i)=>`<button type="button" data-zu="${i}" aria-label="Lernziel ${i+1}">${i+1}</button>`).join('');
+LZ.forEach((_,i)=>neu(i));zeigeSterne();
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.zu)$('#lz'+d.zu).scrollIntoView({behavior:'smooth'});
+else if(d.niv){const [i,k]=d.niv.split(',').map(Number);stand.niv[i]=k;lade();sichere();document.querySelectorAll(`[data-niv^="${i},"]`).forEach((x,n)=>x.setAttribute('aria-pressed',n===k));neu(i)}
+else if(d.wahl){const [i,j,k]=d.wahl.split(',').map(Number);aufg[i][j].wahl=k;document.querySelectorAll(`[data-wahl^="${i},${j},"]`).forEach((x,n)=>x.setAttribute('aria-pressed',n===k))}
+else if(d.pruef)kontrolle(+d.pruef);
+else if(d.neu)neu(+d.neu);
+else if(d.lsg){aufg[+d.lsg].forEach((a,j)=>{a.gezeigt=true;$(`#l${d.lsg}_${j}`).hidden=false})}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')kontrolle(+e.target.id.slice(1).split('_')[0])});</script>
+</body></html>

@@ -11,6 +11,10 @@
   Ein Kapitel mit  geplant: true  erscheint auf der Startseite blass und ohne Link.
   Ohne bild zeigt das Fenster auf der Startseite die mintfarbene Mitte des Logos.
 
+  Startseite: stufe (1, 2 oder 3) legt die Reihe «1./2./3. Oberstufe» fest.
+  Fehlende Kapitel 1–5 einer Stufe erscheinen automatisch als Platzhalter.
+  Das Kapitel mit  aktuell: true  erscheint oben gross.
+
   Pfade (test, datei, ...) gelten jeweils ab dem Ordner des Kapitels.
 */
 
@@ -23,7 +27,9 @@ function niveaus(muster) {
 const KAPITEL = [
   {
     id: '01-brueche',
+    stufe: 2,
     nummer: 1,
+    aktuell: true,
     titel: 'Brüche',
     kurz: 'Erweitern, kürzen, vergleichen, umwandeln und mit Brüchen rechnen.',
     ziele: [
@@ -37,11 +43,9 @@ const KAPITEL = [
     bild: 'bild.jpg',
     bildText: 'Zeichnung: Jugendliche verteilen Pizzas an einem Tisch, daneben Kreise und Streifen in Bruchteilen.',
 
-    // Knopf unter dem Bild. link: '' = noch ohne Ziel (erscheint als «folgt»).
-    spiele: { titel: 'Spiele-Links', link: '' },
-
-    // Die drei Kacheln. Entweder  link: '…'  (ganze Kachel klickbar)
+    // Kacheln unter dem Bild. Entweder  link: '…'  (ganze Kachel klickbar)
     // oder  blaetter: [ … ]  (mehrere Knöpfe in der Kachel). link: '' = folgt.
+    // Kacheln mit  stapel: true  stehen untereinander in einer gemeinsamen Spalte.
     kacheln: [
       { titel: 'Dossier', text: 'Das Heft zum Kapitel', link: 'blaetter/dossier.pdf' },
       { titel: 'Theorie: Lernkarten', blaetter: [
@@ -49,7 +53,8 @@ const KAPITEL = [
         { text: '2 Vergleichen und umwandeln', datei: 'blaetter/lernkarte-2.pdf' },
         { text: '3 Rechnen mit Brüchen', datei: 'blaetter/lernkarte-3.pdf' }
       ] },
-      { titel: 'Prüfungsvorbereitung', text: 'Übungstests vor der Prüfung', link: '' }
+      { titel: 'Spiele-Links', text: 'Online üben mit Spielen', link: '', stapel: true },
+      { titel: 'Prüfungsvorbereitung', text: 'Fit für den Test: üben und Sterne sammeln', link: 'pruefung/fit-fuer-den-test.html', stapel: true }
     ],
 
     // Einheiten: Niveautest (test) und Niveaublätter. Ohne test erscheint kein Testknopf.

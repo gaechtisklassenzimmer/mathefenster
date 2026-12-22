@@ -53,9 +53,7 @@ Knöpfe ohne Ziel erscheinen blass mit der Marke «folgt». In `inhalt.js` beim 
 einfach den `link` eintragen, z. B.:
 
 ```js
-spiele: { titel: 'Spiele-Links', link: 'spiele.html' },
-…
-{ titel: 'Prüfungsvorbereitung', text: 'Übungstests vor der Prüfung', link: 'pruefung/index.html' }
+{ titel: 'Spiele-Links', text: 'Online üben mit Spielen', link: 'spiele.html', stapel: true },
 ```
 
 Ein Link kann auf eine Seite im Kapitelordner, ein PDF oder eine externe Adresse (`https://…`) zeigen.

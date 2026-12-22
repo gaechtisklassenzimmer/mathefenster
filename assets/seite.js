@@ -133,8 +133,8 @@
     mit + × − ÷ und in der Mitte das quadratische Kapitelbild.
     Ohne Bild zeigt die Mitte das mintfarbene Feld mit «=» wie im Logo.
   */
-  function fenster(k, bildUrl) {
-    const id = 'f-' + k.id.replace(/[^a-z0-9-]/gi, '');
+  function fenster(k, bildUrl, praefix = 'f') {
+    const id = praefix + '-' + k.id.replace(/[^a-z0-9-]/gi, '');
     const fluegel = (seite, oben, unten) => {
       const p = seite === 'l' ? 'M80 52 20 20V240L80 208Z' : 'M300 52 360 20V240L300 208Z';
       return `<mask id="${id}-${seite}" maskUnits="userSpaceOnUse" x="0" y="0" width="380" height="260">
@@ -142,10 +142,10 @@
         <g mask="url(#${id}-${seite})"><rect x="0" y="0" width="380" height="130" fill="${oben}"/><rect x="0" y="130" width="380" height="130" fill="${unten}"/></g>`;
     };
     const mitte = bildUrl
-      ? `<clipPath id="${id}-c"><rect x="92" y="30" width="196" height="200" rx="16"/></clipPath>
-         <image href="${esc(bildUrl)}" x="92" y="30" width="196" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}-c)"/>`
-      : `<rect x="92" y="30" width="196" height="200" rx="16" fill="#85dccb"/>
-         <path d="M160 112H220M160 148H220" stroke="#2b3643" stroke-width="14" stroke-linecap="round"/>`;
+      ? `<clipPath id="${id}-c"><rect x="90" y="30" width="200" height="200" rx="16"/></clipPath>
+         <image href="${esc(bildUrl)}" x="90" y="30" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}-c)"/>`
+      : `<rect x="90" y="30" width="200" height="200" rx="16" fill="#85dccb"/>
+         <path d="M150 108H230M150 152H230" stroke="#2b3643" stroke-width="18" stroke-linecap="round"/>`;
     return `<svg viewBox="0 0 380 260" role="img" aria-label="${esc(k.bildText || 'Kapitel ' + k.nummer + ': ' + k.titel)}">
         ${fluegel('l', '#41b3a3', '#c38d9e')}${fluegel('r', '#e27d60', '#e8a87c')}
         <g stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none">
@@ -157,18 +157,64 @@
       </svg>`;
   }
 
-  // Startseite: jedes Kapitel als Fenster, darunter die Beschriftung
+  // Ein Kapitel als Fenster mit Beschriftung (Link, ausser es ist geplant oder ein Platzhalter)
+  function fensterKarte(k, praefix, klasse = '') {
+    const bild = k.bild && !k.platzhalter ? `kapitel/${k.id}/${k.bild}` : '';
+    const titel = k.titel ? `Kapitel ${k.nummer}: ${esc(k.titel)}` : `Kapitel ${k.nummer}`;
+    const inhalt = `${fenster(k, bild, praefix)}<span class="fenster-titel">${titel}</span>` +
+      (k.geplant || k.platzhalter ? folgtMarke : '');
+    return k.geplant || k.platzhalter
+      ? `<div class="fenster-karte geplant ${klasse}">${inhalt}</div>`
+      : `<a class="fenster-karte ${klasse}" href="kapitel/${esc(k.id)}/index.html">${inhalt}</a>`;
+  }
+
+  // Startseite: oben das aktuelle Kapitel gross, darunter je Oberstufe eine Reihe zum Wischen
   if (seite === 'start') {
     main.insertAdjacentHTML('afterbegin', lehrerLeiste());
-    const liste = document.getElementById('kapitel-liste');
-    liste.innerHTML = KAPITEL.map(k => {
-      const bild = k.bild ? `kapitel/${k.id}/${k.bild}` : '';
-      const inhalt = `${fenster(k, bild)}<span class="fenster-titel">Kapitel ${k.nummer}: ${esc(k.titel)}</span>` +
-        (k.geplant ? folgtMarke : '');
-      return k.geplant
-        ? `<div class="fenster-karte geplant">${inhalt}</div>`
-        : `<a class="fenster-karte" href="kapitel/${esc(k.id)}/index.html">${inhalt}</a>`;
+    const aktuell = KAPITEL.find(k => k.aktuell && !k.geplant);
+    if (aktuell) {
+      document.getElementById('aktuell').innerHTML = `
+        <section class="aktuell" aria-label="Aktuelles Kapitel">
+          <p class="aktuell-marke">Aktuelles Kapitel${aktuell.stufe ? ` · ${aktuell.stufe}. Oberstufe` : ''}</p>
+          ${fensterKarte(aktuell, 'gross', 'gross')}
+        </section>`;
+    }
+
+    const PLAETZE = 5;
+    document.getElementById('stufen').innerHTML = [1, 2, 3].map(stufe => {
+      const eigene = KAPITEL.filter(k => (k.stufe || 2) === stufe);
+      const anzahl = Math.max(PLAETZE, ...eigene.map(k => k.nummer));
+      const reihe = [];
+      for (let n = 1; n <= anzahl; n++) {
+        reihe.push(eigene.find(k => k.nummer === n) || { id: `platz-${stufe}-${n}`, nummer: n, platzhalter: true });
+      }
+      return `
+        <section class="stufe">
+          <h2>${stufe}. Oberstufe</h2>
+          <div class="karussell">
+            <button type="button" class="pfeil" data-richtung="-1" aria-label="${stufe}. Oberstufe: nach links">‹</button>
+            <div class="spur" tabindex="0" aria-label="Kapitel der ${stufe}. Oberstufe">
+              ${reihe.map(k => fensterKarte(k, `s${stufe}`)).join('')}
+            </div>
+            <button type="button" class="pfeil" data-richtung="1" aria-label="${stufe}. Oberstufe: nach rechts">›</button>
+          </div>
+        </section>`;
     }).join('');
+
+    // Pfeile: um eine Bildschirmbreite weiterschieben; am Rand ausgegraut
+    document.querySelectorAll('.karussell').forEach(kar => {
+      const spur = kar.querySelector('.spur');
+      const [links, rechts] = kar.querySelectorAll('.pfeil');
+      const pruefen = () => {
+        links.disabled = spur.scrollLeft <= 8;
+        rechts.disabled = spur.scrollLeft + spur.clientWidth >= spur.scrollWidth - 8;
+      };
+      kar.querySelectorAll('.pfeil').forEach(p => p.addEventListener('click', () =>
+        spur.scrollBy({ left: Number(p.dataset.richtung) * spur.clientWidth * 0.8, behavior: 'smooth' })));
+      spur.addEventListener('scroll', pruefen, { passive: true });
+      addEventListener('resize', pruefen);
+      pruefen();
+    });
   }
 
   // Kapitelseite (Aufbau nach Skizze: Text und Bild oben, drei Kacheln, dann die Einheiten)
@@ -178,13 +224,7 @@
     document.title = `Kapitel ${k.nummer}: ${k.titel} – Mathefenster`;
     const lk = (lehrer && lehrer.kapitel && lehrer.kapitel[k.id]) || {};
 
-    // Knopf unter dem Bild (z. B. Spiele-Links); ohne link als «folgt»
-    const sp = k.spiele;
-    const spieleKnopf = !sp ? '' : sp.link
-      ? `<a class="knopf zweit pille" href="${esc(sp.link)}"${ziel(sp.link)}>${esc(sp.titel)}</a>`
-      : `<span class="knopf zweit pille folgt" aria-disabled="true">${esc(sp.titel)} ${folgtMarke}</span>`;
-
-    const kacheln = (k.kacheln || []).map(c => {
+    const kachel = c => {
       const kopf = `<span class="kachel-titel">${esc(c.titel)}</span>`;
       const text = `<span class="kachel-text">${esc(c.text || '')}</span>`;
       const loes = loesungChips((lk.kacheln || {})[c.titel]);
@@ -192,7 +232,14 @@
       if (c.link && loes) return `<div class="kachel">${kopf}${text}<div class="chips"><a class="chip" href="${esc(c.link)}"${ziel(c.link)}>Öffnen</a>${loes}</div></div>`;
       if (c.link) return `<a class="kachel" href="${esc(c.link)}"${ziel(c.link)}>${kopf}${text}</a>`;
       return `<div class="kachel folgt" aria-disabled="true">${kopf}${text}${folgtMarke}</div>`;
-    }).join('');
+    };
+    // Aufeinanderfolgende Kacheln mit stapel: true teilen sich eine Spalte (untereinander)
+    let kacheln = '', stapel = [];
+    const stapelAbschliessen = () => { if (stapel.length) kacheln += `<div class="kachel-stapel">${stapel.join('')}</div>`; stapel = []; };
+    (k.kacheln || []).forEach(c => {
+      if (c.stapel) stapel.push(kachel(c)); else { stapelAbschliessen(); kacheln += kachel(c); }
+    });
+    stapelAbschliessen();
 
     // Nur in der Lehrpersonen-Ansicht: Lernziele und Kommentar unter den Kacheln
     const km = lk.kommentar;
@@ -231,7 +278,6 @@
         </div>
         <div class="kapitel-bild">
           ${k.bild ? `<img src="${esc(k.bild)}" alt="${esc(k.bildText || '')}" width="800" height="800">` : ''}
-          <div class="bild-knopf">${spieleKnopf}</div>
         </div>
       </div>
 
