@@ -43,10 +43,8 @@ const KAPITEL = [
         { text: '1 Brüche verstehen', datei: 'blaetter/lernkarte-1.pdf' },
         { text: '2 Vergleichen und umwandeln', datei: 'blaetter/lernkarte-2.pdf' },
         { text: '3 Rechnen mit Brüchen', datei: 'blaetter/lernkarte-3.pdf' }
-      ] }
-      // Dossier: in Word als PDF speichern unter kapitel/01-brueche/blaetter/dossier.pdf,
-      // dann die folgende Zeile aktivieren (// entfernen und oben nach  ] }  ein Komma setzen):
-      // { titel: 'Dossier', blaetter: [ { text: 'Dossier Kapitel 1', datei: 'blaetter/dossier.pdf' } ] }
+      ] },
+      { titel: 'Dossier', blaetter: [ { text: 'Dossier Kapitel 1', datei: 'blaetter/dossier.pdf' } ] }
     ],
     // Externe Links: { titel: '…', url: 'https://…', text: 'kurze Beschreibung' }
     // Nur Angebote ohne Anmeldung verlinken.

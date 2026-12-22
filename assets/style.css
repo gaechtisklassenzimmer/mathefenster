@@ -1,23 +1,28 @@
-/* Gemeinsames Layout aller Seiten. Farben passend zu den Niveautests. */
+/* Gemeinsames Layout aller Seiten. Farben aus dem Logo «Mathefenster». */
 :root {
-  --bg: #f6f4f1;
+  --bg: #f4f6f9;
   --karte: #ffffff;
-  --text: #222222;
-  --leise: #5f5a54;
-  --akzent: #c0392b;
-  --akzent-hell: #fbe9e6;
-  --linie: #ddd6ce;
+  --text: #1f2a44;        /* Logo: Dunkelblau */
+  --leise: #56607a;
+  --akzent: #2f75b5;      /* Logo: Blau */
+  --akzent-hell: #e6eff8;
+  --linie: #d7dde7;
+  /* Die vier Fensterfarben */
+  --f-blau: #2f75b5;
+  --f-gruen: #3f8f3f;
+  --f-orange: #d9731a;
+  --f-violett: #7b4fa6;
   --radius: 12px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1b1a19;
-    --karte: #272523;
-    --text: #eeeeee;
-    --leise: #b5aea6;
-    --akzent: #ff7a68;
-    --akzent-hell: #3a2724;
-    --linie: #45413c;
+    --bg: #141a26;
+    --karte: #1e2636;
+    --text: #e8edf5;
+    --leise: #a9b3c6;
+    --akzent: #8fc1ee;    /* Logo auf dunklem Grund: Hellblau */
+    --akzent-hell: #24344d;
+    --linie: #33405a;
   }
 }
 
@@ -36,8 +41,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--akzent); outlin
 .kopf { background: var(--karte); border-bottom: 1px solid var(--linie); }
 .kopf-innen, main, .fuss-innen { max-width: 960px; margin: 0 auto; padding: 0 16px; }
 .kopf-innen { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
-.marke { font-weight: bold; font-size: 1.1em; color: var(--text); text-decoration: none; }
-.marke span { color: var(--akzent); }
+.marke { display: block; line-height: 0; }
+.marke img { height: 40px; width: auto; display: block; }
+/* Grosses Logo auf der Startseite */
+.start-logo { margin: .2em 0 .3em; line-height: 0; }
+.start-logo img { width: min(100%, 420px); height: auto; display: block; }
 .nav { display: flex; gap: 6px; flex-wrap: wrap; }
 .nav a { text-decoration: none; color: var(--text); padding: 8px 12px; border-radius: 8px; }
 .nav a:hover, .nav a[aria-current="page"] { background: var(--akzent-hell); color: var(--akzent); }
@@ -46,7 +54,7 @@ main { padding-top: 24px; padding-bottom: 48px; }
 .fuss-innen { padding-top: 16px; padding-bottom: 24px; }
 
 /* Text */
-h1 { color: var(--akzent); line-height: 1.2; margin: .2em 0 .4em; font-size: clamp(1.6em, 5vw, 2.2em); }
+h1 { color: var(--text); line-height: 1.2; margin: .2em 0 .4em; font-size: clamp(1.6em, 5vw, 2.2em); }
 h2 { margin: 1.6em 0 .5em; font-size: 1.35em; }
 h3 { margin: 0 0 .4em; font-size: 1.1em; }
 .unterzeile { color: var(--leise); margin-top: 0; }
@@ -88,7 +96,16 @@ a.karte:hover { border-color: var(--akzent); }
 .einheit + .einheit { margin-top: 14px; }
 .schritte { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .schritte li { counter-increment: s; background: var(--karte); border: 1px solid var(--linie); border-radius: var(--radius); padding: 12px 14px 12px 52px; position: relative; }
-.schritte li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--akzent); color: var(--karte); text-align: center; line-height: 26px; font-weight: bold; }
+.schritte li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--f-blau); color: #fff; text-align: center; line-height: 26px; font-weight: bold; }
+/* Schrittnummern in den Fensterfarben */
+.schritte li:nth-child(4n+2)::before { background: var(--f-gruen); }
+.schritte li:nth-child(4n+3)::before { background: var(--f-orange); }
+.schritte li:nth-child(4n+4)::before { background: var(--f-violett); }
+/* Kapitelkarten: farbiger Rand oben, reihum in den Fensterfarben */
+a.karte, .karte.geplant { border-top: 5px solid var(--f-blau); }
+.raster > :is(a.karte, .karte.geplant):nth-child(4n+2) { border-top-color: var(--f-gruen); }
+.raster > :is(a.karte, .karte.geplant):nth-child(4n+3) { border-top-color: var(--f-orange); }
+.raster > :is(a.karte, .karte.geplant):nth-child(4n+4) { border-top-color: var(--f-violett); }
 .hinweis { background: var(--akzent-hell); border-radius: var(--radius); padding: 12px 16px; }
 
 /* Tabellen (Lehrpersonenseite) */
@@ -100,13 +117,15 @@ th { font-size: .9em; color: var(--leise); }
 /* Handy */
 @media (max-width: 520px) {
   body { font-size: 17px; }
+  .marke img { height: 34px; }
+  .start-logo img { width: min(100%, 300px); }
   .nav { width: 100%; }
   .nav a { flex: 1; text-align: center; background: var(--bg); }
 }
 
 /* Druck: nur Inhalt, keine Navigation */
 @media print {
-  :root { --bg: #fff; --karte: #fff; --text: #000; --leise: #444; --akzent: #c0392b; --akzent-hell: #fff; --linie: #999; }
+  :root { --bg: #fff; --karte: #fff; --text: #000; --leise: #444; --akzent: #2f75b5; --akzent-hell: #fff; --linie: #999; }
   body { font-size: 11pt; }
   .kopf, .fuss, .nav, .knopf, .nicht-drucken { display: none !important; }
   main { max-width: none; padding: 0; }

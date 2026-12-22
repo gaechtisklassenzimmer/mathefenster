@@ -15,7 +15,12 @@
   const aktiv = name => (seite === name ? ' aria-current="page"' : '');
   document.body.insertAdjacentHTML('afterbegin', `
     <header class="kopf"><div class="kopf-innen">
-      <a class="marke" href="${wurzel}index.html">Mathe<span>fenster</span></a>
+      <a class="marke" href="${wurzel}index.html">
+        <picture>
+          <source srcset="${wurzel}assets/logo/logo-dunkel.svg" media="(prefers-color-scheme: dark)">
+          <img src="${wurzel}assets/logo/logo.svg" alt="Mathefenster – zur Startseite" width="1486" height="270">
+        </picture>
+      </a>
       <nav class="nav" aria-label="Hauptnavigation">
         <a href="${wurzel}index.html"${aktiv('start')}>Kapitel</a>
         <a href="${wurzel}lehrpersonen.html"${aktiv('lehrpersonen')}>Lehrpersonen</a>
