@@ -1,0 +1,13 @@
+# Diese Dateien werden nie veröffentlicht
+# Word-Dokumente (Originale bleiben im Kapitelordner, online nur PDF)
+*.docx
+*.doc
+# Temporäre Office-Dateien
+~$*
+*.tmp
+# Windows- und OneDrive-Dateien
+desktop.ini
+Thumbs.db
+# Sicherheitsnetz: Lösungen nie veröffentlichen
+*[Ll]oesung*
+*[Ll]ösung*

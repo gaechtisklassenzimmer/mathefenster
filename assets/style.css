@@ -1,0 +1,115 @@
+/* Gemeinsames Layout aller Seiten. Farben passend zu den Niveautests. */
+:root {
+  --bg: #f6f4f1;
+  --karte: #ffffff;
+  --text: #222222;
+  --leise: #5f5a54;
+  --akzent: #c0392b;
+  --akzent-hell: #fbe9e6;
+  --linie: #ddd6ce;
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1a19;
+    --karte: #272523;
+    --text: #eeeeee;
+    --leise: #b5aea6;
+    --akzent: #ff7a68;
+    --akzent-hell: #3a2724;
+    --linie: #45413c;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 18px/1.5 Calibri, "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+a { color: var(--akzent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+
+/* Kopf- und Fussbereich */
+.kopf { background: var(--karte); border-bottom: 1px solid var(--linie); }
+.kopf-innen, main, .fuss-innen { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+.kopf-innen { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+.marke { font-weight: bold; font-size: 1.1em; color: var(--text); text-decoration: none; }
+.marke span { color: var(--akzent); }
+.nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.nav a { text-decoration: none; color: var(--text); padding: 8px 12px; border-radius: 8px; }
+.nav a:hover, .nav a[aria-current="page"] { background: var(--akzent-hell); color: var(--akzent); }
+main { padding-top: 24px; padding-bottom: 48px; }
+.fuss { border-top: 1px solid var(--linie); color: var(--leise); font-size: .9em; }
+.fuss-innen { padding-top: 16px; padding-bottom: 24px; }
+
+/* Text */
+h1 { color: var(--akzent); line-height: 1.2; margin: .2em 0 .4em; font-size: clamp(1.6em, 5vw, 2.2em); }
+h2 { margin: 1.6em 0 .5em; font-size: 1.35em; }
+h3 { margin: 0 0 .4em; font-size: 1.1em; }
+.unterzeile { color: var(--leise); margin-top: 0; }
+.pfad { font-size: .9em; margin: 0 0 8px; }
+.pfad a { text-decoration: none; }
+.leer { color: var(--leise); font-style: italic; }
+
+/* Karten und Raster */
+.raster { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.karte {
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+a.karte { display: block; color: var(--text); text-decoration: none; }
+a.karte:hover { border-color: var(--akzent); }
+.karte .nummer { color: var(--akzent); font-weight: bold; font-size: .9em; text-transform: uppercase; letter-spacing: .04em; }
+.karte.geplant { opacity: .6; }
+.karte p { margin: .3em 0 0; }
+
+/* Schaltflächen */
+.knopf, .chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; /* gut antippbar */
+  font: inherit; font-weight: bold; text-decoration: none; cursor: pointer;
+  border-radius: 10px; padding: 8px 18px;
+}
+.knopf { background: var(--akzent); color: var(--karte); border: 0; }
+.knopf:hover { filter: brightness(1.08); }
+.knopf.zweit { background: none; color: var(--text); border: 2px solid var(--linie); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip { min-width: 52px; padding: 8px 12px; background: var(--bg); color: var(--text); border: 2px solid var(--linie); font-weight: normal; }
+.chip:hover { border-color: var(--akzent); color: var(--akzent); }
+.chip-text { color: var(--leise); font-size: .9em; align-self: center; margin-right: 2px; }
+
+/* Einheiten auf der Kapitelseite */
+.einheit { display: grid; gap: 10px; }
+.einheit + .einheit { margin-top: 14px; }
+.schritte { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.schritte li { counter-increment: s; background: var(--karte); border: 1px solid var(--linie); border-radius: var(--radius); padding: 12px 14px 12px 52px; position: relative; }
+.schritte li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--akzent); color: var(--karte); text-align: center; line-height: 26px; font-weight: bold; }
+.hinweis { background: var(--akzent-hell); border-radius: var(--radius); padding: 12px 16px; }
+
+/* Tabellen (Lehrpersonenseite) */
+.tabelle-huelle { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--karte); border-radius: var(--radius); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--linie); }
+th { font-size: .9em; color: var(--leise); }
+
+/* Handy */
+@media (max-width: 520px) {
+  body { font-size: 17px; }
+  .nav { width: 100%; }
+  .nav a { flex: 1; text-align: center; background: var(--bg); }
+}
+
+/* Druck: nur Inhalt, keine Navigation */
+@media print {
+  :root { --bg: #fff; --karte: #fff; --text: #000; --leise: #444; --akzent: #c0392b; --akzent-hell: #fff; --linie: #999; }
+  body { font-size: 11pt; }
+  .kopf, .fuss, .nav, .knopf, .nicht-drucken { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .karte, table, .schritte li { break-inside: avoid; }
+  a { color: #000; text-decoration: none; }
+}
