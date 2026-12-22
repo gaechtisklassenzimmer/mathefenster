@@ -1,28 +1,32 @@
-/* Gemeinsames Layout aller Seiten. Farben aus dem Logo «Mathefenster». */
+/* Gemeinsames Layout aller Seiten. Farben aus dem Logo «mathefenster».
+   Logo-Farben: Schiefer #2b3643, Türkis #41b3a3, Mint #85dccb,
+   Koralle #e27d60, Pfirsich #e8a87c, Altrosa #c38d9e */
 :root {
-  --bg: #f4f6f9;
+  --bg: #f5f8f7;
   --karte: #ffffff;
-  --text: #1f2a44;        /* Logo: Dunkelblau */
-  --leise: #56607a;
-  --akzent: #2f75b5;      /* Logo: Blau */
-  --akzent-hell: #e6eff8;
-  --linie: #d7dde7;
-  /* Die vier Fensterfarben */
-  --f-blau: #2f75b5;
-  --f-gruen: #3f8f3f;
-  --f-orange: #d9731a;
-  --f-violett: #7b4fa6;
+  --text: #2b3643;        /* Logo: Schiefer («mathe») */
+  --leise: #5b6672;
+  --akzent: #23766a;      /* dunkleres Logo-Türkis, gut lesbar mit weisser Schrift */
+  --akzent-text: #ffffff; /* Schrift auf Akzentflächen */
+  --akzent-hell: #e1f4f0;
+  --linie: #d6e2df;
+  /* Die vier Fensterflügel */
+  --f-1: #41b3a3;         /* Türkis (+) */
+  --f-2: #e27d60;         /* Koralle (−) */
+  --f-3: #c38d9e;         /* Altrosa (×) */
+  --f-4: #e8a87c;         /* Pfirsich (÷) */
   --radius: 12px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141a26;
-    --karte: #1e2636;
-    --text: #e8edf5;
-    --leise: #a9b3c6;
-    --akzent: #8fc1ee;    /* Logo auf dunklem Grund: Hellblau */
-    --akzent-hell: #24344d;
-    --linie: #33405a;
+    --bg: #1d252f;
+    --karte: #2b3643;     /* Logo-Schiefer als Kartenfarbe */
+    --text: #eef3f2;
+    --leise: #b2bdc4;
+    --akzent: #85dccb;    /* Logo auf dunklem Grund: Mint */
+    --akzent-text: #2b3643;
+    --akzent-hell: #2f4a4a;
+    --linie: #3e4b5a;
   }
 }
 
@@ -51,7 +55,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--akzent); outlin
 .nav a:hover, .nav a[aria-current="page"] { background: var(--akzent-hell); color: var(--akzent); }
 main { padding-top: 24px; padding-bottom: 48px; }
 .fuss { border-top: 1px solid var(--linie); color: var(--leise); font-size: .9em; }
-.fuss-innen { padding-top: 16px; padding-bottom: 24px; }
+.fuss-innen { padding-top: 16px; padding-bottom: 24px; display: flex; align-items: center; gap: 16px; }
+.fuss-innen p { margin: 2px 0; }
+.fuss-innen strong { color: var(--text); }
+.fuss-logo { width: 80px; height: 80px; flex: none; border-radius: 12px; background: #fff; }
 
 /* Text */
 h1 { color: var(--text); line-height: 1.2; margin: .2em 0 .4em; font-size: clamp(1.6em, 5vw, 2.2em); }
@@ -83,7 +90,7 @@ a.karte:hover { border-color: var(--akzent); }
   font: inherit; font-weight: bold; text-decoration: none; cursor: pointer;
   border-radius: 10px; padding: 8px 18px;
 }
-.knopf { background: var(--akzent); color: var(--karte); border: 0; }
+.knopf { background: var(--akzent); color: var(--akzent-text); border: 0; }
 .knopf:hover { filter: brightness(1.08); }
 .knopf.zweit { background: none; color: var(--text); border: 2px solid var(--linie); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -96,17 +103,64 @@ a.karte:hover { border-color: var(--akzent); }
 .einheit + .einheit { margin-top: 14px; }
 .schritte { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .schritte li { counter-increment: s; background: var(--karte); border: 1px solid var(--linie); border-radius: var(--radius); padding: 12px 14px 12px 52px; position: relative; }
-.schritte li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--f-blau); color: #fff; text-align: center; line-height: 26px; font-weight: bold; }
+.schritte li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--f-1); color: #2b3643; text-align: center; line-height: 26px; font-weight: bold; }
 /* Schrittnummern in den Fensterfarben */
-.schritte li:nth-child(4n+2)::before { background: var(--f-gruen); }
-.schritte li:nth-child(4n+3)::before { background: var(--f-orange); }
-.schritte li:nth-child(4n+4)::before { background: var(--f-violett); }
+.schritte li:nth-child(4n+2)::before { background: var(--f-2); }
+.schritte li:nth-child(4n+3)::before { background: var(--f-3); }
+.schritte li:nth-child(4n+4)::before { background: var(--f-4); }
 /* Kapitelkarten: farbiger Rand oben, reihum in den Fensterfarben */
-a.karte, .karte.geplant { border-top: 5px solid var(--f-blau); }
-.raster > :is(a.karte, .karte.geplant):nth-child(4n+2) { border-top-color: var(--f-gruen); }
-.raster > :is(a.karte, .karte.geplant):nth-child(4n+3) { border-top-color: var(--f-orange); }
-.raster > :is(a.karte, .karte.geplant):nth-child(4n+4) { border-top-color: var(--f-violett); }
+a.karte, .karte.geplant { border-top: 5px solid var(--f-1); }
+.raster > :is(a.karte, .karte.geplant):nth-child(4n+2) { border-top-color: var(--f-2); }
+.raster > :is(a.karte, .karte.geplant):nth-child(4n+3) { border-top-color: var(--f-3); }
+.raster > :is(a.karte, .karte.geplant):nth-child(4n+4) { border-top-color: var(--f-4); }
 .hinweis { background: var(--akzent-hell); border-radius: var(--radius); padding: 12px 16px; }
+
+/* Startseite: Kapitel als Fenster */
+.fenster-raster { display: grid; gap: 32px 24px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-top: 8px; }
+.fenster-karte { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text); text-decoration: none; }
+.fenster-karte svg { width: 100%; height: auto; display: block; transition: transform .2s ease; }
+a.fenster-karte:hover svg, a.fenster-karte:focus-visible svg { transform: scale(1.04); }
+a.fenster-karte:hover .fenster-titel { color: var(--akzent); }
+.fenster-titel { font-weight: bold; font-size: 1.15em; text-align: center; }
+.fenster-karte.geplant { opacity: .5; }
+
+/* Kapitelseite: Text links, Bild rechts */
+.kapitel-kopf { display: grid; grid-template-columns: 1fr minmax(240px, 340px); gap: 16px 36px; align-items: start; }
+.kapitel-text h1 { margin-top: 0; }
+.kapitel-text h2 { margin-top: 1.2em; }
+.kapitel-bild img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 16px; border: 1px solid var(--linie); }
+.bild-knopf { display: flex; justify-content: flex-end; margin-top: 12px; }
+.pille { border-radius: 999px; gap: 8px; }
+@media (max-width: 720px) {
+  .kapitel-kopf { grid-template-columns: 1fr; }
+  .kapitel-bild { max-width: 420px; }
+}
+
+/* Drei Kacheln: Dossier, Theorie, Prüfungsvorbereitung */
+.kacheln { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 32px 0 28px; }
+.kachel {
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--karte); color: var(--text); text-decoration: none;
+  border: 1px solid var(--linie); border-top: 6px solid var(--f-1); border-radius: var(--radius);
+  padding: 16px 18px; min-height: 120px;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.kachel:nth-child(3n+2) { border-top-color: var(--f-2); }
+.kachel:nth-child(3n+3) { border-top-color: var(--f-3); }
+a.kachel:hover, a.kachel:focus-visible { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(43, 54, 67, .12); }
+.kachel-titel { font-weight: bold; font-size: 1.2em; }
+.kachel-text { color: var(--leise); }
+.kachel .chips { margin-top: 4px; }
+.folgt { opacity: .6; cursor: default; }
+.folgt-marke {
+  display: inline-block; align-self: flex-start;
+  font-size: .72rem; font-weight: bold; text-transform: uppercase; letter-spacing: .05em;
+  background: var(--akzent-hell); color: var(--akzent); border-radius: 999px; padding: 2px 10px;
+}
+.fenster-karte .folgt-marke { align-self: center; }
+
+/* Nur für Screenreader sichtbar */
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Tabellen (Lehrpersonenseite) */
 .tabelle-huelle { overflow-x: auto; }
@@ -125,7 +179,7 @@ th { font-size: .9em; color: var(--leise); }
 
 /* Druck: nur Inhalt, keine Navigation */
 @media print {
-  :root { --bg: #fff; --karte: #fff; --text: #000; --leise: #444; --akzent: #2f75b5; --akzent-hell: #fff; --linie: #999; }
+  :root { --bg: #fff; --karte: #fff; --text: #000; --leise: #444; --akzent: #23766a; --akzent-text: #fff; --akzent-hell: #fff; --linie: #999; }
   body { font-size: 11pt; }
   .kopf, .fuss, .nav, .knopf, .nicht-drucken { display: none !important; }
   main { max-width: none; padding: 0; }

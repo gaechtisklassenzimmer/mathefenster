@@ -8,6 +8,10 @@
 # Windows- und OneDrive-Dateien
 desktop.ini
 Thumbs.db
+# Arbeitsordner mit Originaldateien (die Website nutzt verkleinerte Kopien
+# in assets/logo und kapitel/*/bild.jpg)
+Mathefenster Logo/
+ressourcen/
 # Sicherheitsnetz: Lösungen nie veröffentlichen
 *[Ll]oesung*
 *[Ll]ösung*

@@ -47,20 +47,24 @@ Deshalb gehören keine Lösungen und keine Lehrmittelkopien in diesen Ordner.
 
 Ein Kapitel, das noch nicht fertig ist, kann mit `geplant: true` angekündigt werden.
 
-## Links und Prüfungsvorbereitung ergänzen
+## Knöpfe mit Ziel versehen (Spiele-Links, Prüfungsvorbereitung)
 
-In `inhalt.js` beim jeweiligen Kapitel:
+Knöpfe ohne Ziel erscheinen blass mit der Marke «folgt». In `inhalt.js` beim Kapitel
+einfach den `link` eintragen, z. B.:
 
 ```js
-links: [
-  { titel: 'Name des Angebots', url: 'https://…', text: 'Kurze Beschreibung' }
-],
-pruefung: [
-  { titel: 'Prüfungsvorbereitung 1', test: 'pruefung/test-1.html' }
-],
+spiele: { titel: 'Spiele-Links', link: 'spiele.html' },
+…
+{ titel: 'Prüfungsvorbereitung', text: 'Übungstests vor der Prüfung', link: 'pruefung/index.html' }
 ```
 
-Nur Angebote verlinken, die ohne Anmeldung funktionieren.
+Ein Link kann auf eine Seite im Kapitelordner, ein PDF oder eine externe Adresse (`https://…`) zeigen.
+Nur externe Angebote verlinken, die ohne Anmeldung funktionieren.
+
+## Kapitelbild
+
+Quadratisches Bild als `bild.jpg` in den Kapitelordner legen (ca. 800 × 800 Pixel, unter 300 KB).
+Es erscheint auf der Kapitelseite und auf der Startseite im «Fenster».
 
 ## Neue Niveautests
 

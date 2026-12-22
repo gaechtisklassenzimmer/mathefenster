@@ -8,7 +8,8 @@
      (in der kopierten index.html die Zeile data-kapitel="02-terme" anpassen).
   2. Tests und PDFs in den neuen Ordner legen.
   3. Unten einen neuen Eintrag nach dem Muster von Kapitel 1 ergänzen.
-  Ein Kapitel mit  geplant: true  erscheint auf der Startseite grau und ohne Link.
+  Ein Kapitel mit  geplant: true  erscheint auf der Startseite blass und ohne Link.
+  Ohne bild zeigt das Fenster auf der Startseite die mintfarbene Mitte des Logos.
 
   Pfade (test, datei, ...) gelten jeweils ab dem Ordner des Kapitels.
 */
@@ -31,26 +32,34 @@ const KAPITEL = [
       'Brüche addieren und subtrahieren',
       'Brüche multiplizieren, dividieren und Anteile berechnen'
     ],
-    einheiten: [
-      { titel: 'Einheit 1: Erweitern und kürzen', test: 'niveautests/niveautest-1.html', blaetter: niveaus('blaetter/ab1-niveau-#.pdf') },
-      { titel: 'Einheit 2: Vergleichen und umwandeln', test: 'niveautests/niveautest-2.html', blaetter: niveaus('blaetter/ab2-niveau-#.pdf') },
-      { titel: 'Einheit 3: Addieren und subtrahieren', test: 'niveautests/niveautest-3.html', blaetter: niveaus('blaetter/ab3-niveau-#.pdf') },
-      { titel: 'Einheit 4: Multiplizieren und dividieren', test: 'niveautests/niveautest-4.html', blaetter: niveaus('blaetter/ab4-niveau-#.pdf') }
-    ],
-    weitere: [
-      { titel: 'Anwendungsaufgaben', blaetter: niveaus('blaetter/anwendung-niveau-#.pdf') },
-      { titel: 'Lernkarten', blaetter: [
+    // Quadratisches Kapitelbild (im Kapitelordner). Erscheint auf der Kapitelseite
+    // und auf der Startseite im «Fenster».
+    bild: 'bild.jpg',
+    bildText: 'Zeichnung: Jugendliche verteilen Pizzas an einem Tisch, daneben Kreise und Streifen in Bruchteilen.',
+
+    // Knopf unter dem Bild. link: '' = noch ohne Ziel (erscheint als «folgt»).
+    spiele: { titel: 'Spiele-Links', link: '' },
+
+    // Die drei Kacheln. Entweder  link: '…'  (ganze Kachel klickbar)
+    // oder  blaetter: [ … ]  (mehrere Knöpfe in der Kachel). link: '' = folgt.
+    kacheln: [
+      { titel: 'Dossier', text: 'Das Heft zum Kapitel', link: 'blaetter/dossier.pdf' },
+      { titel: 'Theorie: Lernkarten', blaetter: [
         { text: '1 Brüche verstehen', datei: 'blaetter/lernkarte-1.pdf' },
         { text: '2 Vergleichen und umwandeln', datei: 'blaetter/lernkarte-2.pdf' },
         { text: '3 Rechnen mit Brüchen', datei: 'blaetter/lernkarte-3.pdf' }
       ] },
-      { titel: 'Dossier', blaetter: [ { text: 'Dossier Kapitel 1', datei: 'blaetter/dossier.pdf' } ] }
+      { titel: 'Prüfungsvorbereitung', text: 'Übungstests vor der Prüfung', link: '' }
     ],
-    // Externe Links: { titel: '…', url: 'https://…', text: 'kurze Beschreibung' }
-    // Nur Angebote ohne Anmeldung verlinken.
-    links: [],
-    // Prüfungsvorbereitungstests, gleiches Format wie die Einheiten: { titel: '…', test: '…' }
-    pruefung: [],
+
+    // Einheiten: Niveautest (test) und Niveaublätter. Ohne test erscheint kein Testknopf.
+    einheiten: [
+      { titel: 'Einheit 1: Erweitern und kürzen', test: 'niveautests/niveautest-1.html', blaetter: niveaus('blaetter/ab1-niveau-#.pdf') },
+      { titel: 'Einheit 2: Vergleichen und umwandeln', test: 'niveautests/niveautest-2.html', blaetter: niveaus('blaetter/ab2-niveau-#.pdf') },
+      { titel: 'Einheit 3: Addieren und subtrahieren', test: 'niveautests/niveautest-3.html', blaetter: niveaus('blaetter/ab3-niveau-#.pdf') },
+      { titel: 'Einheit 4: Multiplizieren und dividieren', test: 'niveautests/niveautest-4.html', blaetter: niveaus('blaetter/ab4-niveau-#.pdf') },
+      { titel: 'Anwendungsaufgaben', blaetter: niveaus('blaetter/anwendung-niveau-#.pdf') }
+    ],
     // Nur für die Seite «Lehrpersonen»
     lehrpersonen: {
       dauer: '4 Wochen, rund 20 Lektionen',
