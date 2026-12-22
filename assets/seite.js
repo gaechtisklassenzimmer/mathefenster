@@ -1,9 +1,13 @@
 /*
   Baut Kopf, Fuss und Inhalt der Seiten aus inhalt.js.
   Hier muss für ein neues Kapitel nichts geändert werden.
-  Die Seite speichert nichts und lädt nichts von anderen Servern.
+  Die Seite lädt nichts von anderen Servern.
+
+  Lehrpersonen-Ansicht: Lösungen und Kommentare liegen verschlüsselt im Ordner lehrer/
+  (erstellt mit Lehrerbereich\Verschluesseln.ps1). Nach Eingabe des Passworts wird der
+  daraus abgeleitete Schlüssel bis zum Schliessen des Tabs im Sitzungsspeicher behalten.
 */
-(function () {
+(async function () {
   const body = document.body;
   const wurzel = body.dataset.wurzel || '';
   const seite = body.dataset.seite;
@@ -11,8 +15,47 @@
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // Kopf und Fuss
-  const aktiv = name => (seite === name ? ' aria-current="page"' : '');
+  /* ---------- Verschlüsselung (PBKDF2-SHA256 -> AES-CBC + HMAC-SHA256) ---------- */
+  const LEHRER = `${wurzel}lehrer/`;
+  const SPEICHER = 'mf-schluessel', ANSICHT = 'mf-ansicht';
+  const ausB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const zuB64 = u => btoa(String.fromCharCode(...u));
+
+  async function schluesselAus(passwort) {
+    const info = await (await fetch(LEHRER + 'schluessel.json', { cache: 'no-cache' })).json();
+    const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(passwort), 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: ausB64(info.salz), iterations: info.runden }, basis, 512));
+  }
+  async function entschluesseln(schl, puffer) {
+    const u = new Uint8Array(puffer);
+    if (u.length < 64) throw new Error('Datei beschädigt');
+    const kopf = u.slice(0, u.length - 32), marke = u.slice(u.length - 32);
+    const mac = await crypto.subtle.importKey('raw', schl.slice(32), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    if (!(await crypto.subtle.verify('HMAC', mac, marke, kopf))) throw new Error('Passwort falsch');
+    const aes = await crypto.subtle.importKey('raw', schl.slice(0, 32), 'AES-CBC', false, ['decrypt']);
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-CBC', iv: kopf.slice(0, 16) }, aes, kopf.slice(16)));
+  }
+  async function ladeVerschluesselt(name, schl) {
+    const r = await fetch(LEHRER + name + '.bin', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('Datei fehlt: ' + name);
+    return entschluesseln(schl, await r.arrayBuffer());
+  }
+  const ladeDaten = async schl => JSON.parse(new TextDecoder().decode(await ladeVerschluesselt('daten', schl)));
+
+  // Gespeicherten Schlüssel prüfen (ungültig z. B. nach Passwortwechsel)
+  let schluessel = null, lehrer = null;
+  try { const s = sessionStorage.getItem(SPEICHER); if (s) schluessel = ausB64(s); } catch (e) { /* Speicher gesperrt */ }
+  if (schluessel) {
+    try { lehrer = await ladeDaten(schluessel); }
+    catch (e) { schluessel = null; try { sessionStorage.removeItem(SPEICHER); } catch (e2) { /* */ } }
+  }
+  const ansicht = (() => { try { return sessionStorage.getItem(ANSICHT); } catch (e) { return null; } })();
+  const lehrerAnsicht = !!lehrer && ansicht !== 'schueler';
+  if (!lehrerAnsicht) lehrer = lehrer && seite === 'lehrpersonen' ? lehrer : null;
+
+  /* ---------- Kopf und Fuss ---------- */
+  const lehrerAktiv = lehrerAnsicht || seite === 'lehrpersonen';
   document.body.insertAdjacentHTML('afterbegin', `
     <header class="kopf"><div class="kopf-innen">
       <a class="marke" href="${wurzel}index.html">
@@ -22,8 +65,8 @@
         </picture>
       </a>
       <nav class="nav" aria-label="Hauptnavigation">
-        <a href="${wurzel}index.html"${aktiv('start')}>Kapitel</a>
-        <a href="${wurzel}lehrpersonen.html"${aktiv('lehrpersonen')}>Lehrpersonen</a>
+        <a href="${wurzel}index.html" data-ansicht="schueler"${lehrerAktiv ? '' : ' class="aktiv"'}${!lehrerAktiv && seite === 'start' ? ' aria-current="page"' : ''}>Schüler</a>
+        <a href="${wurzel}lehrpersonen.html" data-ansicht="lehrer"${lehrerAktiv ? ' class="aktiv"' : ''}${seite === 'lehrpersonen' ? ' aria-current="page"' : ''}>Lehrpersonen</a>
       </nav>
     </div></header>`);
   document.body.insertAdjacentHTML('beforeend', `
@@ -36,13 +79,54 @@
       </div>
     </div></footer>`);
 
+  const setzeAnsicht = w => { try { sessionStorage.setItem(ANSICHT, w); } catch (e) { /* */ } };
+  const sperren = () => { try { sessionStorage.removeItem(SPEICHER); sessionStorage.removeItem(ANSICHT); } catch (e) { /* */ } };
+
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest('[data-ansicht]');
+    if (a) {
+      if (a.dataset.ansicht === 'schueler') setzeAnsicht('schueler');
+      else if (schluessel) { ev.preventDefault(); setzeAnsicht('lehrer'); location.href = `${wurzel}index.html`; }
+      return;
+    }
+    if (ev.target.closest('[data-aktion="sperren"]')) { sperren(); location.href = `${wurzel}index.html`; return; }
+    const l = ev.target.closest('[data-loesung]');
+    if (l) oeffneLoesung(l.dataset.loesung, l.dataset.seite);
+  });
+
+  // Entschlüsselte PDFs in einem neuen Tab öffnen
+  const geladen = {};
+  async function oeffneLoesung(name, pdfSeite) {
+    const fenster = window.open('', '_blank');
+    if (fenster) fenster.document.write('<p style="font:16px sans-serif;padding:20px">PDF wird geladen …</p>');
+    try {
+      if (!geladen[name]) geladen[name] = URL.createObjectURL(new Blob([await ladeVerschluesselt(name, schluessel)], { type: 'application/pdf' }));
+      const url = geladen[name] + (pdfSeite ? '#page=' + pdfSeite : '');
+      if (fenster) fenster.location.href = url; else location.href = url;
+    } catch (e) {
+      if (fenster) fenster.close();
+      alert('Die Datei konnte nicht geladen werden.');
+    }
+  }
+
   const chipLinks = liste => liste.map(b =>
     `<a class="chip" href="${esc(b.datei)}" target="_blank" rel="noopener">${esc(b.text)}</a>`).join('');
   const chips = liste => `<div class="chips">${chipLinks(liste)}</div>`;
+  const loesungChips = liste => (liste || []).map(b =>
+    `<button type="button" class="chip loesung" data-loesung="${esc(b.datei)}"${b.seite ? ` data-seite="${esc(b.seite)}"` : ''}>${esc(b.text)}</button>`).join('');
 
   // PDFs öffnen in einem neuen Tab, Seiten im selben Tab
   const ziel = url => (/\.pdf$/i.test(url) ? ' target="_blank" rel="noopener"' : '');
   const folgtMarke = '<span class="folgt-marke">folgt</span>';
+
+  const lehrerLeiste = () => lehrerAnsicht ? `
+    <div class="lehrer-leiste nicht-drucken">
+      <span><strong>Ansicht für Lehrpersonen.</strong> Lösungen sind eingeblendet.</span>
+      <span class="lehrer-leiste-knoepfe">
+        <a href="${wurzel}lehrpersonen.html">Allgemeine Hinweise</a>
+        <button type="button" class="knopf zweit" data-aktion="sperren">Sperren</button>
+      </span>
+    </div>` : '';
 
   /*
     «Fenster» im Stil des Logos: zwei Flügel (Türkis/Altrosa links, Koralle/Pfirsich rechts)
@@ -75,6 +159,7 @@
 
   // Startseite: jedes Kapitel als Fenster, darunter die Beschriftung
   if (seite === 'start') {
+    main.insertAdjacentHTML('afterbegin', lehrerLeiste());
     const liste = document.getElementById('kapitel-liste');
     liste.innerHTML = KAPITEL.map(k => {
       const bild = k.bild ? `kapitel/${k.id}/${k.bild}` : '';
@@ -91,6 +176,7 @@
     const k = KAPITEL.find(x => x.id === body.dataset.kapitel);
     if (!k) { main.innerHTML = '<p>Dieses Kapitel ist nicht in inhalt.js eingetragen.</p>'; return; }
     document.title = `Kapitel ${k.nummer}: ${k.titel} – Mathefenster`;
+    const lk = (lehrer && lehrer.kapitel && lehrer.kapitel[k.id]) || {};
 
     // Knopf unter dem Bild (z. B. Spiele-Links); ohne link als «folgt»
     const sp = k.spiele;
@@ -100,19 +186,41 @@
 
     const kacheln = (k.kacheln || []).map(c => {
       const kopf = `<span class="kachel-titel">${esc(c.titel)}</span>`;
-      if (c.blaetter) return `<div class="kachel">${kopf}${chips(c.blaetter)}</div>`;
-      if (c.link) return `<a class="kachel" href="${esc(c.link)}"${ziel(c.link)}>${kopf}<span class="kachel-text">${esc(c.text || '')}</span></a>`;
-      return `<div class="kachel folgt" aria-disabled="true">${kopf}<span class="kachel-text">${esc(c.text || '')}</span>${folgtMarke}</div>`;
+      const text = `<span class="kachel-text">${esc(c.text || '')}</span>`;
+      const loes = loesungChips((lk.kacheln || {})[c.titel]);
+      if (c.blaetter) return `<div class="kachel">${kopf}<div class="chips">${chipLinks(c.blaetter)}${loes}</div></div>`;
+      if (c.link && loes) return `<div class="kachel">${kopf}${text}<div class="chips"><a class="chip" href="${esc(c.link)}"${ziel(c.link)}>Öffnen</a>${loes}</div></div>`;
+      if (c.link) return `<a class="kachel" href="${esc(c.link)}"${ziel(c.link)}>${kopf}${text}</a>`;
+      return `<div class="kachel folgt" aria-disabled="true">${kopf}${text}${folgtMarke}</div>`;
     }).join('');
 
-    const einheiten = (k.einheiten || []).map(e => `
+    // Nur in der Lehrpersonen-Ansicht: Lernziele und Kommentar unter den Kacheln
+    const km = lk.kommentar;
+    const kommentar = !km ? '' : `
+      <section class="karte lehrer-kommentar">
+        <h2>Für Lehrpersonen${km.dauer ? ` <span class="unterzeile">(${esc(km.dauer)})</span>` : ''}</h2>
+        ${km.lernziele ? `<h3>Lernziele und Lehrplanbezug</h3><ul>${km.lernziele.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${km.ablauf ? `<h3>Ablauf</h3><div class="tabelle-huelle"><table>
+          <thead><tr><th>Lektion</th><th>Inhalt</th><th>Material</th></tr></thead>
+          <tbody>${km.ablauf.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div>` : ''}
+        ${km.stolpersteine ? `<h3>Typische Stolpersteine</h3><ul>${km.stolpersteine.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${km.dokumente ? `<div class="chips">${loesungChips(km.dokumente)}</div>` : ''}
+      </section>`;
+
+    const einheiten = (k.einheiten || []).map(e => {
+      const loes = loesungChips((lk.einheiten || {})[e.titel]);
+      return `
       <section class="karte einheit">
         <h3>${esc(e.titel)}</h3>
         ${e.test ? `<div><a class="knopf" href="${esc(e.test)}">Niveautest starten</a></div>` : ''}
         <div class="chips"><span class="chip-text">Niveaublätter:</span>${chipLinks(e.blaetter)}</div>
-      </section>`).join('');
+        ${loes ? `<div class="chips"><span class="chip-text">Lösungen:</span>${loes}</div>` : ''}
+      </section>`;
+    }).join('');
 
     main.innerHTML = `
+      ${lehrerLeiste()}
       <p class="pfad"><a href="${wurzel}index.html">← Alle Kapitel</a></p>
       <div class="kapitel-kopf">
         <div class="kapitel-text">
@@ -128,30 +236,45 @@
       </div>
 
       <div class="kacheln">${kacheln}</div>
+      ${kommentar}
 
       <h2 class="nur-vorlesen">Niveautests und Niveaublätter</h2>
-      ${einheiten}
-
-      <p class="hinweis nicht-drucken" style="margin-top:2em">Hinweise zum Drucken und zum Einsatz im Unterricht:
-        <a href="${wurzel}lehrpersonen.html">Seite für Lehrpersonen</a>.</p>`;
+      ${einheiten}`;
   }
 
-  // Lehrpersonenseite: kapitelspezifischer Teil
+  // Lehrpersonen: Passwort eingeben, danach allgemeine Hinweise
   if (seite === 'lehrpersonen') {
-    const ziel = document.getElementById('kapitel-hinweise');
-    ziel.innerHTML = KAPITEL.filter(k => !k.geplant && k.lehrpersonen).map(k => {
-      const lp = k.lehrpersonen;
-      return `
-        <section>
-          <h3 style="margin-top:1.4em">Kapitel ${k.nummer}: ${esc(k.titel)}${lp.dauer ? ` <span class="unterzeile">(${esc(lp.dauer)})</span>` : ''}</h3>
-          ${lp.ablauf ? `<div class="tabelle-huelle"><table>
-            <thead><tr><th>Lektion</th><th>Inhalt</th><th>Material</th></tr></thead>
-            <tbody>${lp.ablauf.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-          </table></div>` : ''}
-          ${lp.lehrplan ? `<p><strong>Lehrplanbezug</strong></p><ul>${lp.lehrplan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-          ${lp.stolpersteine ? `<p><strong>Typische Stolpersteine</strong></p><ul>${lp.stolpersteine.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-          <p class="nicht-drucken"><a href="kapitel/${esc(k.id)}/index.html">Zur Kapitelseite</a></p>
-        </section>`;
-    }).join('');
+    const sperre = document.getElementById('sperre');
+    const hinweise = document.getElementById('hinweise');
+    if (lehrer) {
+      sperre.hidden = true; hinweise.hidden = false;
+      hinweise.insertAdjacentHTML('afterbegin', `<p class="nicht-drucken"><a href="${wurzel}index.html" data-zur-lehreransicht>← Zur Ansicht für Lehrpersonen</a></p>`);
+      hinweise.querySelector('[data-zur-lehreransicht]').addEventListener('click', () => setzeAnsicht('lehrer'));
+      return;
+    }
+    const form = sperre.querySelector('form');
+    const meldung = document.getElementById('meldung');
+    const feld = document.getElementById('passwort');
+    if (!window.crypto || !crypto.subtle) {
+      meldung.textContent = 'Dieser Browser unterstützt die Entschlüsselung nicht. Bitte einen aktuellen Browser verwenden.';
+      form.querySelector('button').disabled = true;
+      return;
+    }
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const knopf = form.querySelector('button');
+      knopf.disabled = true; meldung.className = 'meldung'; meldung.textContent = 'Wird geprüft …';
+      try {
+        const schl = await schluesselAus(feld.value);
+        await ladeDaten(schl);
+        try { sessionStorage.setItem(SPEICHER, zuB64(schl)); } catch (e) { /* */ }
+        setzeAnsicht('lehrer');
+        location.href = `${wurzel}index.html`;
+      } catch (e) {
+        meldung.className = 'meldung fehler';
+        meldung.textContent = 'Das Passwort ist nicht korrekt.';
+        knopf.disabled = false; feld.select();
+      }
+    });
   }
 })();

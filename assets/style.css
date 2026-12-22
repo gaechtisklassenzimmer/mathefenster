@@ -159,6 +159,42 @@ a.kachel:hover, a.kachel:focus-visible { transform: translateY(-3px); box-shadow
 }
 .fenster-karte .folgt-marke { align-self: center; }
 
+/* Navigation: aktive Ansicht */
+.nav a.aktiv { background: var(--akzent-hell); color: var(--akzent); font-weight: bold; }
+
+/* Lehrpersonen-Ansicht */
+.lehrer-leiste {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  background: #fbe9e3; color: #2b3643; border: 2px solid var(--f-2); border-radius: var(--radius);
+  padding: 10px 16px; margin: 0 0 20px;
+}
+.lehrer-leiste-knoepfe { display: flex; align-items: center; gap: 14px; }
+.lehrer-leiste a { color: #2b3643; }
+.lehrer-leiste .knopf.zweit { color: #2b3643; border-color: var(--f-2); padding: 6px 14px; }
+button.chip { font: inherit; cursor: pointer; }
+.chip.loesung { border-color: var(--f-2); background: #fbe9e3; color: #2b3643; }
+.chip.loesung:hover { border-color: #b85a3e; color: #2b3643; filter: brightness(.97); }
+.lehrer-kommentar { border-top: 5px solid var(--f-2); margin-bottom: 28px; }
+.lehrer-kommentar h2 { margin-top: 0; }
+.lehrer-kommentar h3 { margin: 1.2em 0 .4em; }
+@media (prefers-color-scheme: dark) {
+  .lehrer-leiste, .chip.loesung { background: #4a3a3a; color: #eef3f2; }
+  .lehrer-leiste a, .lehrer-leiste .knopf.zweit, .chip.loesung:hover { color: #eef3f2; }
+}
+
+/* Passwortseite */
+.passwort-form { display: grid; gap: 10px; max-width: 380px; margin-top: 20px; }
+.passwort-form label { font-weight: bold; }
+.passwort-form input[type="password"] {
+  font: inherit; padding: 10px 12px; border: 2px solid var(--linie); border-radius: 8px;
+  background: var(--bg); color: var(--text);
+}
+.passwort-form input[type="password"]:focus { outline: 3px solid var(--akzent-hell); border-color: var(--akzent); }
+.passwort-form .knopf { justify-self: start; }
+.meldung { min-height: 1.4em; margin: 0; color: var(--leise); }
+.meldung.fehler { color: #b3261e; font-weight: bold; }
+@media (prefers-color-scheme: dark) { .meldung.fehler { color: #ffb4ab; } }
+
 /* Nur für Screenreader sichtbar */
 .nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

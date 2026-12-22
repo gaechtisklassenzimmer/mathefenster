@@ -61,6 +61,24 @@ spiele: { titel: 'Spiele-Links', link: 'spiele.html' },
 Ein Link kann auf eine Seite im Kapitelordner, ein PDF oder eine externe Adresse (`https://…`) zeigen.
 Nur externe Angebote verlinken, die ohne Anmeldung funktionieren.
 
+## Lösungen und Kommentare für Lehrpersonen
+
+Lösungen, Lernziele (Lehrplan) und Kommentare liegen **nicht** im Website-Ordner, sondern
+im Nachbarordner `Lehrerbereich` (wird nicht hochgeladen). Online liegen nur verschlüsselte
+Kopien im Ordner `lehrer/`.
+
+1. Lösungs-PDF in den Ordner `Lehrerbereich` legen.
+2. In `Lehrerbereich\lehrerbereich.json` unter `dateien` einen kurzen Namen eintragen
+   (nur Kleinbuchstaben, Ziffern, Bindestriche) und beim Kapitel angeben, wo der Knopf erscheint
+   (`kacheln`, `einheiten` mit genau dem Titel aus inhalt.js, oder `kommentar.dokumente`).
+   Mit `"seite": 3` öffnet sich das PDF direkt auf Seite 3.
+3. `Lehrerbereich\Verschluesseln.ps1` ausführen (Rechtsklick > «Mit PowerShell ausführen»)
+   und das Passwort eingeben.
+4. In GitHub Desktop Commit und Push origin.
+
+Passwort ändern: Skript mit dem neuen Passwort ausführen, danach Commit und Push.
+Das Passwort nie in eine Datei im Website-Ordner schreiben.
+
 ## Kapitelbild
 
 Quadratisches Bild als `bild.jpg` in den Kapitelordner legen (ca. 800 × 800 Pixel, unter 300 KB).

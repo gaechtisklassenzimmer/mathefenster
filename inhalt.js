@@ -59,31 +59,9 @@ const KAPITEL = [
       { titel: 'Einheit 3: Addieren und subtrahieren', test: 'niveautests/niveautest-3.html', blaetter: niveaus('blaetter/ab3-niveau-#.pdf') },
       { titel: 'Einheit 4: Multiplizieren und dividieren', test: 'niveautests/niveautest-4.html', blaetter: niveaus('blaetter/ab4-niveau-#.pdf') },
       { titel: 'Anwendungsaufgaben', blaetter: niveaus('blaetter/anwendung-niveau-#.pdf') }
-    ],
-    // Nur für die Seite «Lehrpersonen»
-    lehrpersonen: {
-      dauer: '4 Wochen, rund 20 Lektionen',
-      ablauf: [
-        ['1', 'Einstieg im Plenum: Pizzabestellung', 'Dossier, evtl. Papierkreise'],
-        ['2–4', 'Einheit 1: Erweitern und kürzen', 'Niveautest 1, Niveaublätter Einheit 1'],
-        ['5–7', 'Einheit 2: Vergleichen, Dezimalzahlen, Prozente', 'Niveautest 2, Niveaublätter Einheit 2'],
-        ['8–11', 'Einheit 3: Addieren und subtrahieren', 'Niveautest 3, Niveaublätter Einheit 3'],
-        ['12–15', 'Einheit 4: Multiplizieren, dividieren, Anteile', 'Niveautest 4, Niveaublätter Einheit 4'],
-        ['16–18', 'Anwendungsaufgaben inkl. Kreisdiagramm', 'Niveaublätter Anwendungsaufgaben'],
-        ['19', 'Prüfungsvorbereitung', 'Laptop oder Tablet'],
-        ['20', 'Prüfung', '']
-      ],
-      lehrplan: [
-        'MA.1.A.3: Brüche kürzen, erweitern, addieren, subtrahieren und multiplizieren (Rechteckmodell)',
-        'MA.1.A.1: Brüche, Dezimalzahlen und Prozente in die anderen Schreibweisen übertragen',
-        'MA.1.C.1: Summen, Differenzen und Produkte von Brüchen mit Modellen darstellen'
-      ],
-      stolpersteine: [
-        'Beim Addieren werden auch die Nenner addiert. Anker: «Fünftel bleiben Fünftel.»',
-        'Beim Erweitern wird addiert statt multipliziert. Prüfen mit dem Rechteckmodell.',
-        'Ein grösserer Nenner wird als grösserer Bruch gelesen. Anker: Pizza in 8 oder in 4 Stücke.'
-      ]
-    }
+    ]
+    // Lösungen, Lernziele (Lehrplan) und Kommentar für Lehrpersonen stehen NICHT hier,
+    // sondern verschlüsselt: ..\Lehrerbereich\lehrerbereich.json + Verschluesseln.ps1
   },
   // Beispiel für ein späteres Kapitel (erscheint grau, bis es fertig ist):
   // { id: '02-terme', nummer: 2, titel: 'Terme', kurz: '…', geplant: true }

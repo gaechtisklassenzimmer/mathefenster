@@ -12,53 +12,70 @@
 </head>
 <body data-seite="lehrpersonen" data-wurzel="">
   <main>
-    <h1>Hinweise für Lehrpersonen</h1>
-    <p class="unterzeile">Einsatz im Unterricht, Drucken und Datenschutz.</p>
-    <p class="nicht-drucken"><button type="button" class="knopf zweit" onclick="print()">Diese Seite drucken</button></p>
+    <section id="sperre" class="sperre">
+      <h1>Bereich für Lehrpersonen</h1>
+      <p class="unterzeile">Nach Eingabe des Passworts zeigt die Website zusätzlich Lösungen, Lernziele und Kommentare zu den Kapiteln.</p>
+      <form class="karte passwort-form" autocomplete="on">
+        <input type="text" name="username" value="Mathefenster Lehrpersonen" autocomplete="username" hidden>
+        <label for="passwort">Passwort</label>
+        <input id="passwort" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="knopf">Freischalten</button>
+        <p id="meldung" class="meldung" role="status" aria-live="polite"></p>
+      </form>
+      <noscript><p>Für die Freischaltung muss JavaScript eingeschaltet sein.</p></noscript>
+    </section>
 
-    <h2>Ablauf einer Einheit</h2>
-    <ol class="schritte">
-      <li>Die Lernenden lösen den Niveautest am Computer, Tablet oder Handy.</li>
-      <li>Die Auswertung zeigt ein Niveau von I bis V. Ein höheres Niveau darf gewählt werden.</li>
-      <li>Die Lernenden bearbeiten das passende Niveaublatt, kontrollieren es mit dem Lösungsblatt und kleben es ins Dossier.</li>
-    </ol>
+    <section id="hinweise" hidden>
+      <h1>Hinweise für Lehrpersonen</h1>
+      <p class="unterzeile">Einsatz im Unterricht, Drucken und Datenschutz.</p>
+      <p class="nicht-drucken"><button type="button" class="knopf zweit" onclick="print()">Diese Seite drucken</button></p>
 
-    <h2>Auswertung der Niveautests</h2>
-    <p>Jeder Test hat 10 Fragen, zwei pro Niveau. Zugeteilt wird das erste Niveau, auf dem nicht beide Fragen richtig gelöst sind. Ein einzelner Fehler wird einmal toleriert. Sind alle Stufen erfüllt, gilt Niveau V.</p>
-    <div class="tabelle-huelle"><table>
-      <thead><tr><th>Niveau</th><th>Anspruch</th></tr></thead>
-      <tbody>
-        <tr><td>I</td><td>mit Bildern, Beispiel und Hilfestellung</td></tr>
-        <tr><td>II</td><td>Grundaufgaben ohne Hilfe</td></tr>
-        <tr><td>III</td><td>Grundanspruch</td></tr>
-        <tr><td>IV</td><td>mehrere Schritte und Sachaufgaben</td></tr>
-        <tr><td>V</td><td>Knobelaufgaben</td></tr>
-      </tbody>
-    </table></div>
+      <h2>Ablauf einer Einheit</h2>
+      <ol class="schritte">
+        <li>Die Lernenden lösen den Niveautest am Computer, Tablet oder Handy.</li>
+        <li>Die Auswertung zeigt ein Niveau von I bis V. Ein höheres Niveau darf gewählt werden.</li>
+        <li>Die Lernenden bearbeiten das passende Niveaublatt, kontrollieren es mit dem Lösungsblatt und kleben es ins Dossier.</li>
+      </ol>
 
-    <h2>Drucken</h2>
-    <ul>
-      <li><strong>Niveautests:</strong> Im Test die Schaltfläche «Drucken» wählen. Die Druckansicht enthält leere Antwortfelder sowie eine Zeile für Name und Klasse, ohne Schaltflächen und ohne Auswertung.</li>
-      <li><strong>Niveaublätter, Lernkarten, Dossier:</strong> Die Blätter öffnen sich als PDF in einem neuen Tab und werden von dort gedruckt.</li>
-      <li>Ein Niveaublatt ergibt pro A4-Seite zwei gleiche Blätter, die an der gestrichelten Linie zugeschnitten werden. Sie passen auf die Klebeplätze im Dossier (18 × 12.7 cm). Damit die Grösse stimmt, beim Drucken «Tatsächliche Grösse» bzw. «100 %» wählen.</li>
-      <li>Kopf- und Fusszeilen des Browsers (Adresse, Datum) lassen sich in den Druckeinstellungen ausschalten.</li>
-    </ul>
+      <h2>Auswertung der Niveautests</h2>
+      <p>Jeder Test hat 10 Fragen, zwei pro Niveau. Zugeteilt wird das erste Niveau, auf dem nicht beide Fragen richtig gelöst sind. Ein einzelner Fehler wird einmal toleriert. Sind alle Stufen erfüllt, gilt Niveau V.</p>
+      <div class="tabelle-huelle"><table>
+        <thead><tr><th>Niveau</th><th>Anspruch</th></tr></thead>
+        <tbody>
+          <tr><td>I</td><td>mit Bildern, Beispiel und Hilfestellung</td></tr>
+          <tr><td>II</td><td>Grundaufgaben ohne Hilfe</td></tr>
+          <tr><td>III</td><td>Grundanspruch</td></tr>
+          <tr><td>IV</td><td>mehrere Schritte und Sachaufgaben</td></tr>
+          <tr><td>V</td><td>Knobelaufgaben</td></tr>
+        </tbody>
+      </table></div>
 
-    <h2>Lösungen</h2>
-    <p>Lösungsblätter sind auf dieser Website nicht veröffentlicht, da ohne Anmeldung kein geschützter Bereich möglich ist. Sie sind bei der Fachlehrperson erhältlich. Die Niveautests werten die Antworten direkt im Browser aus. Die richtigen Antworten sind deshalb technisch im Quelltext der Testseiten enthalten.</p>
+      <h2>Drucken</h2>
+      <ul>
+        <li><strong>Niveautests:</strong> Im Test die Schaltfläche «Drucken» wählen. Die Druckansicht enthält leere Antwortfelder sowie eine Zeile für Name und Klasse, ohne Schaltflächen und ohne Auswertung.</li>
+        <li><strong>Niveaublätter, Lernkarten, Dossier, Lösungen:</strong> Die Blätter öffnen sich als PDF in einem neuen Tab und werden von dort gedruckt.</li>
+        <li>Ein Niveaublatt ergibt pro A4-Seite zwei gleiche Blätter, die an der gestrichelten Linie zugeschnitten werden. Sie passen auf die Klebeplätze im Dossier (18 × 12.7 cm). Damit die Grösse stimmt, beim Drucken «Tatsächliche Grösse» bzw. «100 %» wählen.</li>
+        <li>Kopf- und Fusszeilen des Browsers (Adresse, Datum) lassen sich in den Druckeinstellungen ausschalten.</li>
+      </ul>
 
-    <h2>Datenschutz</h2>
-    <ul>
-      <li>Keine Anmeldung, keine Namen, keine Cookies.</li>
-      <li>Antworten in den Niveautests bleiben im Browser und werden nicht gespeichert oder übermittelt. Nach dem Schliessen der Seite sind sie gelöscht.</li>
-      <li>Die Website lädt keine Schriften, Statistiken oder Skripte von anderen Anbietern.</li>
-      <li>Der Hosting-Anbieter (GitHub Pages) protokolliert wie jeder Webserver technische Zugriffsdaten, z. B. IP-Adressen.</li>
-      <li>Externe Links führen auf Angebote anderer Anbieter. Dort gelten deren Bestimmungen.</li>
-    </ul>
+      <h2>Lösungen</h2>
+      <ul>
+        <li>Lösungen und Kommentare sind nur nach Eingabe des Passworts sichtbar. Sie liegen verschlüsselt auf dem Server und werden erst im Browser entschlüsselt.</li>
+        <li>Das Passwort nicht an Lernende weitergeben und auf gemeinsam genutzten Geräten nach Gebrauch «Sperren» wählen.</li>
+        <li>Die Niveautests werten die Antworten direkt im Browser aus. Die richtigen Antworten sind deshalb technisch im Quelltext der Testseiten enthalten.</li>
+      </ul>
 
-    <h2>Hinweise zu den Kapiteln</h2>
-    <div id="kapitel-hinweise"></div>
-    <noscript><p>Für diesen Teil muss JavaScript eingeschaltet sein.</p></noscript>
+      <h2>Datenschutz</h2>
+      <ul>
+        <li>Keine Anmeldung für Lernende, keine Namen, keine Cookies.</li>
+        <li>Antworten in den Niveautests bleiben im Browser und werden nicht gespeichert oder übermittelt. Nach dem Schliessen der Seite sind sie gelöscht.</li>
+        <li>Nach der Freischaltung behält der Browser einen aus dem Passwort abgeleiteten Schlüssel bis zum Schliessen des Tabs (Sitzungsspeicher). «Sperren» löscht ihn sofort.</li>
+        <li>Die Website lädt keine Schriften, Statistiken oder Skripte von anderen Anbietern.</li>
+        <li>Der Hosting-Anbieter (GitHub Pages) protokolliert wie jeder Webserver technische Zugriffsdaten, z. B. IP-Adressen.</li>
+        <li>Externe Links führen auf Angebote anderer Anbieter. Dort gelten deren Bestimmungen.</li>
+      </ul>
+      <p class="nicht-drucken"><button type="button" class="knopf zweit" data-aktion="sperren">Sperren</button></p>
+    </section>
   </main>
   <script src="inhalt.js"></script>
   <script src="assets/seite.js"></script>

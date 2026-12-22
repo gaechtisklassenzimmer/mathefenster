@@ -12,6 +12,8 @@ Thumbs.db
 # in assets/logo und kapitel/*/bild.jpg)
 Mathefenster Logo/
 ressourcen/
-# Sicherheitsnetz: Lösungen nie veröffentlichen
+# Sicherheitsnetz: Lösungen nie unverschlüsselt veröffentlichen
+# (Ausnahme unten: verschlüsselte Dateien im Ordner lehrer/)
 *[Ll]oesung*
 *[Ll]ösung*
+!lehrer/*.bin
