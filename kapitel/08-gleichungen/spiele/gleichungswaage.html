@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:light}body{margin:0}</style>
+<title>Gleichungswaage – Kapitel 8: Gleichungen – Mathefenster</title>
+<meta name="description" content="Interaktive Balkenwaage: Gleichungen auf die Waage legen, auf beiden Seiten umformen und den Rechenweg verfolgen.">
+<link rel="icon" href="../../../assets/logo/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="../../../assets/logo/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../../../assets/logo/apple-touch-icon.png">
+
+<style>
+/* Layout: Eingaben oben, grosse Waage in der Mitte, Rechenweg darunter */
+:root{--bg:#eef1f2;--panel:#fff;--fg:#1d2529;--muted:#5b6870;--line:#cfd7db;--stage1:#dfe8e6;--stage2:#c9d6d3;--accent:#1f6f6b;--on-accent:#fff;--warn:#a8321f;--ok:#2c6e2f;--ink:#27357e;--pen:#1d6b43;
+--ui:'Segoe UI',system-ui,sans-serif;--math:'STIX Two Text','Cambria Math',Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181a;--panel:#1b2326;--fg:#e8eeef;--muted:#9fadb3;--line:#344146;--stage1:#26373a;--stage2:#1a282b;--accent:#6fc4bd;--on-accent:#0d1a19;--warn:#ff9a86;--ok:#93d695;--ink:#b4c2ff;--pen:#6fd6a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12181a;--panel:#1b2326;--fg:#e8eeef;--muted:#9fadb3;--line:#344146;--stage1:#26373a;--stage2:#1a282b;--accent:#6fc4bd;--on-accent:#0d1a19;--warn:#ff9a86;--ok:#93d695;--ink:#b4c2ff;--pen:#6fd6a0;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:16px}
+*{box-sizing:border-box}
+main{max-width:1500px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+h1{font-family:var(--math);font-size:1.7rem;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+label{font-weight:700}
+input[type=text]{font-family:var(--math);font-size:1.2rem;padding:8px 10px;border:2px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);flex:1 1 200px;min-width:0}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button,select{font:inherit;padding:8px 14px;border-radius:6px;border:2px solid var(--accent);background:transparent;color:var(--fg);cursor:pointer}
+select{background:var(--panel)}
+button.main{background:var(--accent);color:var(--on-accent);font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.chip{border:1px solid var(--line);padding:4px 10px;font-family:var(--math)}
+.check{font-weight:400;display:flex;gap:6px;align-items:center}
+#msg{min-height:1.4em;color:var(--warn);font-weight:700}
+#stage{background:radial-gradient(ellipse at 50% 30%,var(--stage1),var(--stage2));border-radius:8px;border:1px solid var(--line)}
+#stage svg{display:block;width:100%;height:auto}
+#status{text-align:center;font-weight:700;padding:6px 8px 10px;min-height:2.4em}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:.9rem}
+.legend span{display:flex;align-items:center;gap:6px}
+#way{overflow-x:auto}
+table{border-collapse:collapse;font-family:var(--math);font-size:1.7rem;margin:8px auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+td{padding:2px 7px;text-align:left}
+td.a{position:relative;color:var(--pen);font-size:1.4rem;font-weight:600;min-width:84px;padding:0}
+.bogen{display:flex;align-items:center;gap:4px;position:absolute;top:-13px;height:68px}
+td.a.li .bogen{right:0}td.a.re .bogen{left:0}
+.bogen svg{flex:none}
+.platz{visibility:hidden;display:block;height:0;overflow:hidden;padding-right:40px}
+tr.step td{height:42px}
+tr.step td.z{color:var(--muted);font-size:1.15rem}
+tr.now td:not(.a){background:color-mix(in srgb,var(--accent) 14%,transparent)}
+var{font-style:italic;font-weight:600}
+h2{font-size:1rem;margin:0 0 6px}
+.pair{animation:pair 1.7s forwards}
+@keyframes pair{0%,45%{opacity:1}55%{opacity:.25}65%{opacity:1}100%{opacity:0}}
+.neu{animation:neu .5s ease-out}
+@keyframes neu{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pair,.neu{animation:none}}
+.neben{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.links{display:flex;flex-direction:column;gap:12px;min-width:0}
+#weg{min-width:0}
+@media (min-width:700px){
+  .neben{grid-template-columns:minmax(0,1fr) minmax(280px,34%);align-items:start}
+  #weg{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);max-height:calc(100vh - 16px);overflow:auto}
+}
+@media (min-width:700px) and (max-width:1199px){
+  table{font-size:1.25rem}
+  td{padding:2px 3px}
+  td.a{min-width:64px;font-size:1.1rem}
+  .bogen svg{width:24px}
+  .platz{padding-right:30px}
+  tr.step td.z{font-size:.95rem}
+}
+.zur{margin:0}.zur a{color:var(--accent);text-decoration:none;font-weight:700}
+</style>
+
+</head>
+<body>
+<main>
+<p class="zur"><a href="../index.html">← Zurück zum Kapitel</a></p>
+<h1>Gleichungswaage</h1>
+
+<section class="panel">
+  <form class="row" id="fEq">
+    <label for="eq">Gleichung oder Term</label>
+    <input type="text" id="eq" value="x + 3 = 7" autocomplete="off" spellcheck="false">
+    <button class="main">Auf die Waage</button>
+  </form>
+  <div class="row">
+    <select id="level" aria-label="Schwierigkeit">
+      <option value="1">Stufe A: x + 3 = 7</option>
+      <option value="2" selected>Stufe B: 2x + 3 = 11</option>
+      <option value="3">Stufe C: 4x + 2 = 2x + 8</option>
+      <option value="4">Stufe C+: mit Minus</option>
+    </select>
+    <button type="button" id="rnd">Zufallsgleichung</button>
+  </div>
+</section>
+
+<div class="neben">
+<div class="links">
+<section id="stage">
+  <svg id="svg" viewBox="0 0 1000 620" role="img" aria-label="Balkenwaage"></svg>
+  <div id="status" aria-live="polite"></div>
+</section>
+
+<div class="legend" id="legend"></div>
+
+<section class="panel">
+  <form class="row" id="fOp">
+    <label for="op">Rechnung</label>
+    <input type="text" id="op" placeholder="beide Seiten −3" autocomplete="off" spellcheck="false">
+    <button class="main">Ausführen</button>
+  </form>
+  <div class="row" id="chips"></div>
+  <div class="row">
+    <button type="button" id="undo">Schritt zurück</button>
+    <button type="button" id="reset">Von vorne</button>
+    <label class="check"><input type="checkbox" id="mid"> Zwischenschritt zeigen</label>
+    <label class="check"><input type="checkbox" id="open"> Probe: Boxen öffnen</label>
+  </div>
+  <div id="msg" role="alert"></div>
+</section>
+
+</div>
+<section class="panel" id="weg">
+  <h2>Rechenweg</h2>
+  <div id="way"></div>
+</section>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const COL={x:['#c8433a','#8c241d'],y:['#3d74c4','#1f4680'],z:['#3f9a55','#1f6131'],a:['#8a5bb8','#573380'],b:['#d9822b','#95520f'],o:['#2f9a9a','#175e5e']};
+const col=s=>COL[s]||COL.o;
+const EPS=1e-9;
+
+/* ---------- Zahlen und Terme ---------- */
+// Kommazahl, auf höchstens zwei Nachkommastellen gerundet
+function num(v){return String(+Math.abs(v).toFixed(2))}
+function termTxt(t,html){
+  if(!t.s)return num(t.c);
+  const v=html?'<var>'+t.s+'</var>':t.s,k=num(t.c);
+  return (k==='1'?'':k)+v;
+}
+function expr(side,html){
+  const ts=side.filter(t=>Math.abs(t.c)>EPS);
+  if(!ts.length)return'0';
+  return ts.map((t,i)=>(t.c<0?(i?' − ':'−'):(i?' + ':''))+termTxt(t,html)).join('');
+}
+function merge(side){
+  const out=[];
+  for(const t of side){const f=out.find(o=>o.s===t.s);f?f.c+=t.c:out.push({...t})}
+  return out.filter(t=>Math.abs(t.c)>EPS);
+}
+
+/* ---------- Eingabe lesen (lineare Terme) ---------- */
+function parse(src){
+  const s=src.toLowerCase().replace(/[−–—]/g,'-').replace(/[·•×]/g,'*').replace(/[:÷]/g,'/').replace(/,/g,'.').replace(/\s+/g,'');
+  const tk=s.match(/\d+(\.\d+)?|[a-z]|[-+*/()]|./g)||[];
+  let i=0;
+  const fail=m=>{throw new Error(m)};
+  const isConst=e=>e.every(t=>!t.s);
+  const val=e=>e.reduce((a,t)=>a+t.c,0);
+  const scale=(e,k)=>e.map(t=>({s:t.s,c:t.c*k}));
+  function sum(){let e=prod();while(tk[i]==='+'||tk[i]==='-'){const m=tk[i++]==='-'?-1:1;e=e.concat(scale(prod(),m))}return e}
+  function prod(){
+    let e=unary();
+    for(;;){
+      const c=tk[i];
+      if(c==='*'){i++;e=mul(e,unary())}
+      else if(c==='/'){i++;const d=unary();if(!isConst(d))fail('Durch eine Variable kann auf der Waage nicht geteilt werden.');if(Math.abs(val(d))<EPS)fail('Durch 0 kann nicht geteilt werden.');e=scale(e,1/val(d))}
+      else if(c&&/^[a-z(]/.test(c)){e=mul(e,unary())}
+      else return e;
+    }
+  }
+  function mul(a,b){if(isConst(a))return scale(b,val(a));if(isConst(b))return scale(a,val(b));fail('Variable mal Variable (z.B. x·x) passt nicht auf diese Waage.')}
+  function unary(){
+    const c=tk[i++];
+    if(c==='-')return scale(unary(),-1);
+    if(c==='+')return unary();
+    if(c==='('){const e=sum();if(tk[i++]!==')')fail('Eine Klammer wurde nicht geschlossen.');return e}
+    if(c!==undefined&&/^\d/.test(c))return[{s:'',c:parseFloat(c)}];
+    if(c!==undefined&&/^[a-z]$/.test(c))return[{s:c,c:1}];
+    fail(c===undefined?'Am Ende fehlt noch etwas.':'Das Zeichen «'+c+'» kann ich nicht lesen.');
+  }
+  const e=sum();
+  if(i<tk.length)fail('Das Zeichen «'+tk[i]+'» kann ich nicht lesen.');
+  return e.filter(t=>Math.abs(t.c)>EPS);
+}
+
+function parseOp(src){
+  let s=' '+src.toLowerCase().replace(/[−–—]/g,'-')+' ';
+  let where='both';
+  if(/links/.test(s))where='L';else if(/rechts/.test(s))where='R';
+  s=s.replace(/\||auf |beide[rn]? ?seiten?|beidseitig|links|rechts|die |seite /g,' ').trim();
+  const words={verdoppeln:2,verdreifachen:3,vervierfachen:4,'verfünffachen':5};
+  const parts={halbieren:2,dritteln:3,vierteln:4};
+  if(words[s])return{k:'mul',n:words[s],where};
+  if(parts[s])return{k:'div',n:parts[s],where};
+  s=s.replace(/^(.*?) ?(dazu(nehmen|geben|legen)?|addieren)$/,'+$1').replace(/^(.*?) ?(weg(nehmen)?|subtrahieren|abziehen)$/,'-$1')
+     .replace(/^plus|^addiere/,'+').replace(/^minus|^subtrahiere/,'-').replace(/^(mal|multiplizieren mit)/,'*').replace(/^(geteilt durch|dividiert durch|durch|teilen durch)/,'/').trim();
+  const c=s[0];
+  if('*·×x'.includes(c)&&c){
+    const rest=s.slice(1).trim();
+    if(c!=='x'||/^\s*\d/.test(rest))return{k:'mul',n:constant(rest),where};
+  }
+  if(c===':'||c==='/'||c==='÷')return{k:'div',n:constant(s.slice(1)),where};
+  if(c==='+'||c==='-')return{k:'add',terms:parse(s),where};
+  throw new Error('Beispiele: +2, −3, ·2, :4, −x, verdoppeln, halbieren, links +1');
+}
+function constant(t){
+  const e=parse(t);
+  if(e.some(x=>x.s))throw new Error('Mal und geteilt geht hier nur mit einer Zahl.');
+  const n=e.reduce((a,x)=>a+x.c,0);
+  if(Math.abs(n)<EPS)throw new Error('Mal 0 oder durch 0 ist keine erlaubte Umformung.');
+  return n;
+}
+
+/* ---------- Zustand ---------- */
+let hist=[],vals={},timer=null;
+const cur=()=>hist[hist.length-1];
+
+function solveVals(L,R){
+  const k={};let c=0;
+  for(const t of L.concat((R||[]).map(t=>({s:t.s,c:-t.c})))){t.s?k[t.s]=(k[t.s]||0)+t.c:c+=t.c}
+  const names=[...new Set(L.concat(R||[]).map(t=>t.s).filter(Boolean))];
+  const v={};names.forEach((n,i)=>v[n]=i+2);
+  const free=R?[...names].reverse().find(n=>Math.abs(k[n])>EPS):null;
+  if(free){const rest=names.filter(n=>n!==free).reduce((a,n)=>a+k[n]*v[n],c);v[free]=-rest/k[free]}
+  return v;
+}
+const weigh=side=>side.reduce((a,t)=>a+t.c*(t.s?vals[t.s]??2:1),0);
+const diff=st=>st.R?weigh(st.L)-weigh(st.R):0;
+
+function load(text){
+  const p=text.split('=');
+  if(p.length>2)throw new Error('Eine Gleichung hat nur ein Gleichheitszeichen.');
+  const L=parse(p[0]),R=p.length===2?parse(p[1]):null;
+  check(L);if(R)check(R);
+  vals=solveVals(L,R);
+  hist=[{L,R,op:null}];
+  render();
+}
+function check(side){
+  if(side.reduce((a,t)=>a+Math.abs(t.c),0)>200||side.length>8)throw new Error('Das ist zu viel für die Waage. Bitte kleinere Zahlen wählen.');
+}
+
+function opLabel(o){
+  const side=o.where==='L'?'links ':o.where==='R'?'rechts ':'';
+  if(o.k==='mul')return side+'· '+(o.n<0?'(−'+num(o.n)+')':num(o.n));
+  if(o.k==='div')return side+': '+(o.n<0?'(−'+num(o.n)+')':num(o.n));
+  const e=expr(o.terms,true);
+  return side+(e[0]==='−'?e:'+ '+e);
+}
+function arrow(o,side,show){
+  if(!show)return`<td class="a ${side}"></td>`;
+  const li=side==='li';
+  const t=opLabel({...o,where:'both'}).replace(/^([+−·:]) /,'$1').replace(/^\+ /,'+');
+  const svg=`<svg width="34" height="68" viewBox="0 0 34 68" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><g ${li?'':'transform="matrix(-1 0 0 1 34 0)"'}><path d="M30 9 C4 12 4 52 27 58"/><path d="M31 59 L20 51 M31 59 L19 63" /></g></svg>`;
+  const lab=`<span>${t}</span>`;
+  return`<td class="a ${side}"><span class="platz">${lab}</span><div class="bogen">${li?lab+svg:svg+lab}</div></td>`;
+}
+function apply(o){
+  const st=cur();
+  if(o.where==='R'&&!st.R)throw new Error('Bei einem Term gibt es keine rechte Seite.');
+  const next={L:st.L,R:st.R,op:o},raw={L:st.L,R:st.R},mid={};
+  for(const k of ['L','R']){
+    if(!st[k])continue;
+    const hit=o.where==='both'||o.where===k;
+    const e=expr(st[k],true),wrap=st[k].length>1?'('+e+')':e;
+    if(!hit){mid[k]=e;continue}
+    if(o.k==='add'){
+      const added=o.terms.map(t=>({...t,isNew:true}));
+      raw[k]=st[k].concat(added);
+      next[k]=merge(raw[k]);
+      const a=expr(o.terms,true);
+      mid[k]=(e==='0'?'':e+' ')+(a[0]==='−'?'− '+a.slice(1):'+ '+a);
+    }else{
+      const f=o.k==='mul'?o.n:1/o.n;
+      next[k]=merge(st[k].map(t=>({s:t.s,c:t.c*f})));
+      raw[k]=next[k].map(t=>({...t,isNew:true}));
+      mid[k]=wrap+(o.k==='mul'?' · ':' : ')+(o.n<0?'(−'+num(o.n)+')':num(o.n));
+    }
+    check(next[k]);
+  }
+  next.mid=mid;
+  hist.push(next);
+  render(o.k==='add'?raw:null,true);
+}
+
+/* ---------- Zeichnen ---------- */
+const PIVOT={x:500,y:115},ARM=300,DROP=345;
+const svg=$('svg');
+svg.innerHTML=`<defs>
+<linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d58a"/><stop offset=".45" stop-color="#b8892f"/><stop offset="1" stop-color="#6e4c14"/></linearGradient>
+<linearGradient id="post" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e4c14"/><stop offset=".4" stop-color="#e8c873"/><stop offset="1" stop-color="#7d5718"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a34"/><stop offset="1" stop-color="#4a2c17"/></linearGradient>
+<radialGradient id="gold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#f0bd2f"/><stop offset="1" stop-color="#9a6a05"/></radialGradient>
+<radialGradient id="minus" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe3d6"/><stop offset=".5" stop-color="#e79a72"/><stop offset="1" stop-color="#b85c45"/></radialGradient>
+</defs>
+<path d="M360 600 Q365 568 420 566 L580 566 Q635 568 640 600 Z" fill="url(#wood)"/>
+<rect x="340" y="598" width="320" height="14" rx="6" fill="url(#wood)"/>
+<rect x="488" y="120" width="24" height="450" fill="url(#post)"/>
+<ellipse cx="500" cy="566" rx="46" ry="12" fill="url(#brass)"/>
+<path d="M462 58 A60 60 0 0 1 538 58" fill="none" stroke="url(#brass)" stroke-width="6"/>
+<path d="M500 42 V56" stroke="#a8321f" stroke-width="5"/>
+<g id="beam">
+<path d="M200 111 Q350 96 500 101 Q650 96 800 111 L800 119 Q650 128 500 132 Q350 128 200 119 Z" fill="url(#brass)"/>
+<path d="M495 110 L500 55 L505 110 Z" fill="#3a2a10"/>
+<circle cx="200" cy="115" r="12" fill="url(#brass)"/><circle cx="800" cy="115" r="12" fill="url(#brass)"/>
+</g>
+<circle cx="500" cy="115" r="17" fill="url(#brass)" stroke="#5a3d0e" stroke-width="2"/>
+<g id="panL"></g><g id="panR"></g>`;
+
+function panBase(){
+  return `<path d="M0 -${DROP} L-165 0 M0 -${DROP} L165 0" stroke="#7d5c22" stroke-width="3" stroke-dasharray="9 2" fill="none"/>
+  <circle cx="0" cy="-${DROP}" r="7" fill="url(#brass)"/>
+  <path d="M-182 0 H182 Q150 34 0 36 Q-150 34 -182 0 Z" fill="url(#brass)"/>
+  <rect x="-186" y="-4" width="372" height="8" rx="4" fill="url(#brass)"/>`;
+}
+
+function ball(x,y,r,neg,part){
+  const fill=neg?'url(#minus)':'url(#gold)';
+  const st=neg?'stroke="#8e2f1d" stroke-width="2" stroke-dasharray="4 3"':'stroke="#7a5200" stroke-width="1"';
+  if(part>=1-EPS)return`<circle cx="${x}" cy="${y}" r="${r-1}" fill="${fill}" ${st}/>`;
+  const a=part*2*Math.PI,ex=x+(r-1)*Math.sin(a),ey=y-(r-1)*Math.cos(a);
+  return`<circle cx="${x}" cy="${y}" r="${r-1}" fill="none" stroke="#7a5200" stroke-opacity=".45" stroke-dasharray="2 3"/><path d="M${x} ${y} V${y-r+1} A${r-1} ${r-1} 0 ${part>.5?1:0} 1 ${ex} ${ey} Z" fill="${fill}" ${st}/>`;
+}
+function box(x,y,w,h,name,neg,part,open){
+  const[c,d]=col(name),pw=Math.max(w*part,w*.3);
+  let o=`<rect x="${x+1}" y="${y+1}" width="${pw-2}" height="${h-2}" rx="4" fill="${c}" ${neg?`fill-opacity=".38" stroke="${d}" stroke-width="3" stroke-dasharray="6 4"`:`stroke="${d}" stroke-width="2.5"`}/>`;
+  if(!neg)o+=`<path d="M${x+3} ${y+h*.24} H${x+pw-3} M${x+3} ${y+h*.77} H${x+pw-3}" stroke="${d}" stroke-width="1.5" opacity=".7"/>`;
+  let label=(neg?'−':'')+(open?num(vals[name]??2).replace(/^/,(vals[name]<0?'−':'')):name);
+  if(part<1-EPS)label=(neg?'−':'')+num(part);
+  const fs=Math.min(h*.6,pw*1.3/Math.max(label.length,1.6));
+  o+=`<text x="${x+pw/2}" y="${y+h/2+fs*.34}" text-anchor="middle" font-family="STIX Two Text,serif" font-style="${open?'normal':'italic'}" font-weight="600" font-size="${fs}" fill="${neg?'#4a120c':'#fff'}">${label}</text>`;
+  return o;
+}
+
+function blocks(side){
+  // Paare aus «da» und «fehlt» zum Verschwinden markieren
+  const pool={};
+  for(const t of side){pool[t.s]=pool[t.s]||[0,0];pool[t.s][t.c<0?1:0]+=Math.abs(t.c)}
+  const left={};for(const s in pool){const m=Math.min(...pool[s]);left[s]=[m,m]}
+  const list=side.map(t=>{
+    const neg=t.c<0,sg=neg?1:0;
+    let rest=Math.abs(t.c);
+    const items=[];
+    if(!t.s&&rest>40){while(rest>=10){items.push({ten:1,part:1,val:10});rest-=10}}
+    while(rest>EPS){const p=Math.min(1,rest);items.push({part:p,val:p});rest-=p}
+    for(const it of items){if(left[t.s][sg]>EPS){it.pair=true;left[t.s][sg]-=it.val}}
+    return{s:t.s,neg,items,isNew:t.isNew};
+  });
+  return list.sort((a,b)=>(a.s?0:1)-(b.s?0:1));
+}
+
+function content(side,animatePairs,drop){
+  const list=blocks(side);
+  if(!list.length)return`<text y="-18" text-anchor="middle" font-size="44" font-family="STIX Two Text,serif" fill="currentColor">0</text>`;
+  const maxW=330,maxH=235;
+  let sc=1.15,rows;
+  for(;;){
+    rows=[{b:[],w:0,h:0}];
+    for(const bl of list){
+      const w=(bl.s?48:26)*sc,h=(bl.s?44:26)*sc;
+      const cols=Math.min(bl.items.length,bl.s?3:5),bw=cols*w,bh=Math.ceil(bl.items.length/cols)*h;
+      let r=rows[rows.length-1];
+      if(r.b.length&&r.w+12*sc+bw>maxW){r={b:[],w:0,h:0};rows.push(r)}
+      r.w+=(r.b.length?12*sc:0)+bw;r.h=Math.max(r.h,bh);r.b.push({...bl,w,h,cols,bw});
+    }
+    if(rows.reduce((a,r)=>a+r.h+6,0)<=maxH||sc<.35)break;
+    sc*=.93;
+  }
+  let out='',base=-5;
+  const open=$('open').checked;
+  for(const r of rows){
+    let x=-r.w/2;
+    for(const bl of r.b){
+      bl.items.forEach((it,i)=>{
+        const px=x+(i%bl.cols)*bl.w,py=base-(Math.floor(i/bl.cols)+1)*bl.h;
+        let g;
+        if(bl.s)g=box(px,py,bl.w,bl.h,bl.s,bl.neg,it.part,open);
+        else{
+          g=ball(px+bl.w/2,py+bl.h/2,bl.w/2,bl.neg,it.part);
+          const lab=it.ten?(bl.neg?'−10':'10'):it.part<1-EPS?num(it.part):'';
+          if(lab)g+=`<text x="${px+bl.w/2}" y="${py+bl.h/2+bl.w*.14}" text-anchor="middle" font-size="${bl.w*(lab.length>3?.34:.42)}" font-weight="700" fill="#2b1a00">${lab}</text>`;
+        }
+        const cls=animatePairs&&it.pair?'pair':drop&&bl.isNew?'neu':'';
+        out+=`<g class="${cls}">${g}</g>`;
+      });
+      x+=bl.bw+12*sc;
+    }
+    base-=r.h+6;
+  }
+  return out;
+}
+
+/* Waagbalken pendelt aus */
+let ang=0,vel=0,target=0,raf=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function place(){
+  $('beam').setAttribute('transform',`rotate(${ang} ${PIVOT.x} ${PIVOT.y})`);
+  const r=ang*Math.PI/180;
+  for(const[id,d]of[['panL',-1],['panR',1]])
+    $(id).setAttribute('transform',`translate(${PIVOT.x+d*ARM*Math.cos(r)} ${PIVOT.y+d*ARM*Math.sin(r)+DROP})`);
+}
+function swing(kick){
+  cancelAnimationFrame(raf);
+  if(calm){ang=target;place();return}
+  if(kick)vel+=(Math.random()<.5?-1:1)*.55;
+  const step=()=>{
+    vel=(vel+(target-ang)*.012)*.95;ang+=vel;place();
+    if(Math.abs(vel)>.005||Math.abs(target-ang)>.02)raf=requestAnimationFrame(step);else{ang=target;place()}
+  };
+  raf=requestAnimationFrame(step);
+}
+
+function drawPans(shown,pairs,drop){
+  $('panL').innerHTML=panBase()+content(shown.L,pairs,drop);
+  $('panR').innerHTML=panBase()+(shown.R?content(shown.R,pairs,drop):'');
+  place();
+}
+
+function render(raw,fromOp){
+  clearTimeout(timer);$('msg').textContent='';
+  const st=cur(),d=diff(st);
+  if(raw){drawPans(raw,true,true);timer=setTimeout(()=>drawPans(st),1700)}
+  else drawPans(st,false,fromOp);
+  target=Math.abs(d)<1e-6?0:-Math.sign(d)*Math.min(11,5+Math.abs(d)*.6);
+  swing(fromOp||hist.length===1);
+
+  const s=$('status'),names=Object.keys(vals).filter(n=>st.L.concat(st.R||[]).some(t=>t.s===n));
+  let text,color='var(--fg)';
+  if(!st.R)text='Das ist ein Term. Für die Waage braucht es eine Gleichung mit «=».';
+  else if(Math.abs(d)>1e-6){text='Nicht im Gleichgewicht: '+(d>0?'Links':'Rechts')+' ist schwerer.';color='var(--warn)'}
+  else{
+    text='Im Gleichgewicht';
+    const one=a=>a.length===1&&a[0].s&&Math.abs(a[0].c-1)<EPS,only=a=>a.every(t=>!t.s);
+    const hit=one(st.L)&&only(st.R)?[st.L,st.R]:one(st.R)&&only(st.L)?[st.R,st.L]:null;
+    if(hit){text='Gelöst: '+hit[0][0].s+' = '+expr(hit[1]);color='var(--ok)'}
+    else if(names.length===0)text='Im Gleichgewicht: Die Aussage stimmt.';
+  }
+  s.textContent=text;s.style.color=color;
+
+  const show=$('mid').checked;
+  const relOf=h=>!h.R?'':Math.abs(diff(h))<1e-6?'=':diff(h)>0?'&gt;':'&lt;';
+  let rows='';
+  hist.forEach((h,i)=>{
+    const nx=hist[i+1];
+    rows+=`<tr class="${i===hist.length-1?'now':''}"><td class="a"></td><td>${expr(h.L,true)}</td><td>${relOf(h)}</td><td>${h.R?expr(h.R,true):''}</td><td class="a"></td></tr>`;
+    if(nx){
+      const w=nx.op.where;
+      const z=show?[nx.mid.L,relOf(nx),nx.mid.R||'']:['','',''];
+      rows+=`<tr class="step">${arrow(nx.op,'li',w!=='R')}<td class="z">${z[0]}</td><td class="z">${z[1]}</td><td class="z">${z[2]}</td>${arrow(nx.op,'re',w!=='L'&&!!h.R)}</tr>`;
+    }
+  });
+  $('way').innerHTML='<table>'+rows+'</table>';
+  $('weg').scrollTop=$('weg').scrollHeight;
+  $('undo').disabled=$('reset').disabled=hist.length<2;
+
+  const all=[...new Set(hist[0].L.concat(hist[0].R||[],st.L,st.R||[]).map(t=>t.s).filter(Boolean))];
+  const ic=b=>`<svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true">${b}</svg>`;
+  $('legend').innerHTML=all.map(n=>`<span>${ic(box(1,1,24,24,n,false,1,false))}Box ${n}</span>`).join('')+
+    `<span>${ic(ball(13,13,12,false,1))}+1</span><span>${ic(ball(13,13,12,true,1))}−1 (eine Kugel fehlt)</span><span>Gestrichelt heisst: fehlt</span>`;
+}
+
+/* ---------- Bedienung ---------- */
+function guard(fn){try{fn()}catch(e){$('msg').textContent=e.message}}
+$('fEq').addEventListener('submit',e=>{e.preventDefault();guard(()=>load($('eq').value))});
+$('fOp').addEventListener('submit',e=>{e.preventDefault();guard(()=>{apply(parseOp($('op').value));$('op').value=''})});
+['−1','+1','−x','+x',':2','verdoppeln','halbieren','links +2'].forEach(t=>{
+  const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;
+  b.onclick=()=>guard(()=>apply(parseOp(t)));$('chips').appendChild(b);
+});
+$('undo').onclick=()=>{if(hist.length>1){hist.pop();render(null,true)}};
+$('reset').onclick=()=>{hist.length=1;render(null,true)};
+$('mid').onchange=$('open').onchange=()=>render();
+
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function random(level){
+  for(;;){
+    const x=rand(1,6);let eq;
+    if(level===1){const a=rand(1,8);eq=`x + ${a} = ${x+a}`}
+    else if(level===2){const a=rand(2,4),b=rand(1,7);eq=`${a}x + ${b} = ${a*x+b}`}
+    else{
+      const c=rand(1,3),a=c+rand(1,3);
+      let b=rand(1,8),d=(a-c)*x+b;
+      if(level===4){b=-rand(1,6);d=(a-c)*x+b}
+      if(Math.abs(d)>16||d===0)continue;
+      const t=v=>v<0?'− '+(-v):'+ '+v;
+      eq=`${a}x ${t(b)} = ${c===1?'':c}x ${t(d)}`;
+    }
+    if(eq!==$('eq').value)return eq;
+  }
+}
+$('rnd').onclick=()=>{$('eq').value=random(+$('level').value);guard(()=>load($('eq').value))};
+
+load($('eq').value);
+</script>
+
+</body>
+</html>

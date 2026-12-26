@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../../assets/logo/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="../../../assets/logo/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../../../assets/logo/apple-touch-icon.png">
+<title>Niveautest Gleichungen 1</title>
+<style>
+:root{--bg:#f5f8f7;--card:#fff;--ink:#2b3643;--red:#23766a;--line:#d6e2df}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d252f;--card:#2b3643;--ink:#eef3f2;--red:#85dccb;--line:#3e4b5a}}
+:root[data-theme=dark]{--bg:#1d252f;--card:#2b3643;--ink:#eef3f2;--red:#85dccb;--line:#3e4b5a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Calibri,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 60px}h1{color:var(--red);margin:.2em 0;line-height:1.2}.kap{margin:0;font-size:1.15em;font-weight:bold;color:var(--ink)}
+select{font:inherit;min-width:6em;text-align:center;border:2px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}.pics{display:flex;gap:24px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.a{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+input{font:inherit;width:4.5em;text-align:center;border:2px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
+.f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 3px}
+.f>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.in input{display:block}.in>span:first-child{border:0;border-bottom:3px solid currentColor;padding:0 0 5px;margin-bottom:5px}
+button{font:inherit;font-weight:bold;background:var(--red);color:var(--card);border:0;border-radius:10px;padding:10px 22px;cursor:pointer}
+button.s{background:none;color:var(--ink);border:2px solid var(--line)}
+#res{display:none;text-align:center}#res b{display:block;font-size:64px;color:var(--red)}
+.pr{display:none}svg{display:block;margin-top:8px}
+@media print{:root,:root[data-theme]{--bg:#fff;--card:#fff;--ink:#000;--red:#23766a;--line:#999}
+body{font-size:12pt}input,select{color:transparent!important}main{padding:0;max-width:none}button,#res,.hint{display:none!important}.pr{display:block}.q{break-inside:avoid;margin:6px 0;padding:8px 12px}svg{width:80px;height:80px}}
+#res a{color:var(--red)}.zur{margin:0 0 6px}.zur a{color:var(--red);text-decoration:none}@media print{.zur{display:none}}</style></head><body><main>
+<p class="pr">Name: ______________________ &nbsp; Klasse: ______</p>
+<p class="zur"><a href="../index.html">← Zurück zum Kapitel</a></p>
+<p class="kap">Kapitel 8: Gleichungen</p>
+<h1>Niveautest Einheit 1: Termumformung</h1>
+<p class="hint">10 Fragen, ohne Taschenrechner. Weisst du etwas nicht, lass das Feld leer.</p>
+<form id="t"></form>
+<p><button type="button" id="go">Auswerten</button> <button type="button" class="s" onclick="print()">Drucken</button> <span id="msg" role="status"></span></p>
+<div class="q" id="res" role="status"></div>
+</main><script>
+const fr=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+function pie(n,k){let s='<svg width="110" height="110" viewBox="-52 -52 104 104" role="img" aria-label="Kreis mit gefärbten Teilen">';
+for(let i=0;i<n;i++){const p=j=>{const w=2*Math.PI*j/n-Math.PI/2;return `${50*Math.cos(w)} ${50*Math.sin(w)}`};
+s+=`<path d="M0 0L${p(i)}A50 50 0 0 1 ${p(i+1)}Z" fill="${i<k?'#78aadc':'#fff'}" stroke="#000" stroke-width="1.5"/>`}return s+'</svg>'}
+// Typ: f = gleichwertig, x = genau dieser Bruch, n = Zahl
+const Q=[
+["Löse: <b>x + 4 = 9</b><br>x = ?", "n", 5],
+["Löse: <b>x − 6 = 5</b><br>x = ?", "n", 11],
+["Löse: <b>3x = 21</b><br>x = ?", "n", 7],
+["Löse: <b>x : 4 = 5</b><br>x = ?", "n", 20],
+["Löse: <b>2x + 5 = 17</b><br>x = ?", "n", 6],
+["Löse: <b>4x − 7 = 29</b><br>x = ?", "n", 9],
+["Löse: <b>x : 3 + 8 = 12</b><br>x = ?", "n", 12],
+["Löse: <b>3x + 19 = 4</b><br>x = ?", "n", -5],
+["Löse: <b>5x + 4 − 2x = 25</b><br>x = ?", "n", 7],
+["Löse: <b>4 · (x − 2) = 28</b><br>x = ?", "n", 9]];
+const inp=(id,l)=>`<input id="${id}" inputmode="text" autocomplete="off" aria-label="${l}">`;
+t.innerHTML=Q.map((q,i)=>`<div class="q"><strong>${i+1}.</strong> ${q[0]}<div class="a">Antwort: ${q[1]=='c'?`<select id="a${i}" aria-label="Auswahl zu Frage ${i+1}"><option value="">wählen</option>${q[3].map(o=>`<option>${o}</option>`).join('')}</select>`:q[1]=='n'||q[1]=='d'?inp('a'+i,'Zahl zu Frage '+(i+1))+(q[3]||''):`<span class="f in"><span>${inp('a'+i,'Zähler zu Frage '+(i+1))}</span><span>${inp('b'+i,'Nenner zu Frage '+(i+1))}</span></span>`}</div></div>`).join('');
+const num=id=>{const v=document.getElementById(id).value.trim();return /^[-−]?\d+$/.test(v)?+v.replace('−','-'):NaN};
+function ok(q,i){const raw=document.getElementById('a'+i).value.trim().replace(',','.');if(q[1]=='c')return raw===q[2];if(q[1]=='d')return raw!==''&&Number(raw)===q[2];const a=num('a'+i);if(q[1]=='n')return a===q[2];const b=num('b'+i);
+return q[1]=='x'?a===q[2]&&b===q[3]:b>0&&a*q[3]===b*q[2]}
+function level(r){let joker=1;for(let s=0;s<5;s++){const n=r[2*s]+r[2*s+1];if(n==2)continue;if(n==1&&joker){joker=0;continue}return s}return 4}
+go.onclick=()=>{const L=['I','II','III','IV','V'][level(Q.map((q,i)=>+ok(q,i)))];
+res.innerHTML=`Dein Niveau:<b>${L}</b>Hole das Blatt <a href="../blaetter/ab1-niveau-${L.toLowerCase()}.pdf" target="_blank" rel="noopener"><strong>AB 1, Niveau ${L}</strong></a> und kreise ${L} im Dossier ein.<br><br><button type="button" class="s" onclick="t.reset();res.style.display='none';scrollTo(0,0)">Neu beginnen</button>`;
+res.style.display='block';res.scrollIntoView({behavior:'smooth'})};
+t.onsubmit=e=>e.preventDefault();
+</script></body></html>

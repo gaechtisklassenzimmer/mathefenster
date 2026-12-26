@@ -29,7 +29,6 @@ const KAPITEL = [
     id: '01-brueche',
     stufe: 2,
     nummer: 1,
-    aktuell: true,
     titel: 'Brüche',
     kurz: 'Erweitern, kürzen, vergleichen, umwandeln und mit Brüchen rechnen.',
     ziele: [
@@ -67,6 +66,36 @@ const KAPITEL = [
     ]
     // Lösungen, Lernziele (Lehrplan) und Kommentar für Lehrpersonen stehen NICHT hier,
     // sondern verschlüsselt: ..\Lehrerbereich\lehrerbereich.json + Verschluesseln.ps1
+  },
+  {
+    id: '08-gleichungen',
+    stufe: 1,
+    nummer: 8,
+    aktuell: true,
+    titel: 'Gleichungen',
+    kurz: 'Gleichungen mit der Waage verstehen, umformen und selbst aufstellen.',
+    ziele: [
+      'Gleichungen mit Termumformung lösen',
+      'Gleichungen lösen, bei denen x auf beiden Seiten steht',
+      'Zu einer Alltagssituation selbst eine Gleichung aufstellen'
+    ],
+    bild: 'bild.jpg',
+    bildText: 'Balkenwaage im Gleichgewicht: links drei Boxen mit x und zwei Kugeln, rechts eine Box mit x und zehn Kugeln, darüber die Gleichung 3x + 2 = x + 10.',
+    kacheln: [
+      { titel: 'Dossier', text: 'Das Heft zum Kapitel', link: 'blaetter/dossier.pdf' },
+      { titel: 'Theorie: Lernkarten', blaetter: [
+        { text: '1 Termumformung', datei: 'blaetter/lernkarte-1.pdf' },
+        { text: '2 x auf beiden Seiten', datei: 'blaetter/lernkarte-2.pdf' },
+        { text: '3 Gleichungen aufstellen', datei: 'blaetter/lernkarte-3.pdf' }
+      ] },
+      { titel: 'Spiele und Simulationen', text: 'Gleichungswaage: Gleichungen auf der Waage lösen', link: 'spiele/gleichungswaage.html', stapel: true },
+      { titel: 'Prüfungsvorbereitung', text: 'Übungen vor der Prüfung', link: '', stapel: true }
+    ],
+    einheiten: [
+      { titel: 'Einheit 1: Termumformung', test: 'niveautests/niveautest-1.html', blaetter: niveaus('blaetter/ab1-niveau-#.pdf') },
+      { titel: 'Einheit 2: x auf beiden Seiten', test: 'niveautests/niveautest-2.html', blaetter: niveaus('blaetter/ab2-niveau-#.pdf') },
+      { titel: 'Einheit 3: Gleichungen selber aufstellen', test: 'niveautests/niveautest-3.html', blaetter: niveaus('blaetter/ab3-niveau-#.pdf') }
+    ]
   },
   // Beispiel für ein späteres Kapitel (erscheint grau, bis es fertig ist):
   // { id: '02-terme', nummer: 2, titel: 'Terme', kurz: '…', geplant: true }
