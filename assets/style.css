@@ -188,6 +188,27 @@ a.kachel:hover, a.kachel:focus-visible { transform: translateY(-3px); box-shadow
 .kachel-titel { font-weight: bold; font-size: 1.2em; }
 .kachel-text { color: var(--leise); }
 .kachel .chips { margin-top: 4px; }
+
+/* Spiele und Simulationen: Vorschaukarten */
+.spiele-raster { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin: 24px 0 32px; }
+.spiel { display: flex; flex-direction: column; gap: 8px; }
+.spiel-karte {
+  display: flex; flex-direction: column; gap: 4px; height: 100%;
+  background: var(--karte); color: var(--text); text-decoration: none;
+  border: 1px solid var(--linie); border-radius: var(--radius); overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.spiel-karte:hover, .spiel-karte:focus-visible { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(43, 54, 67, .12); }
+.spiel-bild { position: relative; display: block; aspect-ratio: 16 / 10; background: var(--akzent-hell); border-bottom: 1px solid var(--linie); }
+.spiel-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.spiel-titel { font-weight: bold; font-size: 1.15em; padding: 10px 16px 0; }
+.spiel-text { color: var(--leise); padding: 0 16px 14px; }
+.lp-kleber {
+  position: absolute; top: 10px; right: 10px;
+  background: #ffd84d; color: #2b3643; border: 2px solid #2b3643; border-radius: 7px;
+  font-weight: bold; font-size: 1.05em; letter-spacing: .05em; line-height: 1; padding: 6px 9px;
+  transform: rotate(8deg); box-shadow: 2px 2px 0 rgba(43, 54, 67, .55);
+}
 .folgt { opacity: .6; cursor: default; }
 .folgt-marke {
   display: inline-block; align-self: flex-start;

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Gleichungs-Domino – Spiele – Mathefenster</title>
+<link rel="icon" href="../../../assets/logo/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="../../../assets/logo/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../../../assets/logo/apple-touch-icon.png">
+
+
+
+<style>
+/* Ganze Seite = Holztisch (bewusst nur ein Erscheinungsbild). Oben Leiste, Spielfeld, darunter die Steine */
+:root{--holz:#8a5a33;--creme:#fff6e8;--stein:#1d2026;--weiss:#fff;--gold:#ffcb5c;--linie:rgba(255,246,232,.4);--gut:#8fe3ae;--falsch:#ffb4a2;--titel:Outfit,"Segoe UI",system-ui,sans-serif;--s:1;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--holz);color:var(--creme);font:600 1rem/1.45 var(--titel);text-shadow:0 1px 3px rgba(0,0,0,.55);min-height:100vh}
+.wrap{max-width:990px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+h1{font:700 clamp(1.7rem,5vw,2.3rem)/1.1 var(--titel);margin:0 0 4px}
+p{margin:0 0 10px;font-weight:500}
+.leiste{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.stufen{display:flex;gap:6px;flex-wrap:wrap}
+.stand{font-size:1.4rem;font-weight:700}.stand i{color:var(--gold);font-style:normal}
+.knopf{font:600 1rem var(--titel);color:var(--creme);background:rgba(30,18,8,.45);border:2px solid var(--linie);border-radius:9px;padding:8px 14px;cursor:pointer}
+.knopf[aria-pressed="true"]{background:var(--creme);color:#3a2412;text-shadow:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{min-height:1.5em;margin:10px 0 4px;font-weight:700}.msg.gut{color:var(--gut)}.msg.falsch{color:var(--falsch)}
+.feld{overflow-x:auto;padding:12px 0}
+.brett{position:relative;margin:0 auto;width:calc(940px*var(--s));height:calc(320px*var(--s))}
+.stein{position:absolute;display:flex;width:calc(240px*var(--s));height:calc(80px*var(--s));background:linear-gradient(160deg,#353a43,var(--stein) 55%,#121418);color:var(--weiss);text-shadow:none;border:1px solid #000;border-radius:calc(11px*var(--s));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 0 #0a0b0d,0 7px 10px rgba(0,0,0,.45);padding:0;font:600 calc(17px*var(--s)) var(--titel);font-variant-numeric:tabular-nums;line-height:1.25}
+.stein span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;min-width:0}
+.stein span.lsg{flex:0 0 30%}
+.stein span+span{border-left:2px solid rgba(255,255,255,.75);margin-block:calc(9px*var(--s))}
+.stein::after{content:"";position:absolute;width:calc(10px*var(--s));height:calc(10px*var(--s));border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#a9761d);left:calc(30% - 5px*var(--s));top:calc(50% - 5px*var(--s))}
+.stein.spiegel::after{left:calc(70% - 5px*var(--s))}
+.stein.hoch{flex-direction:column;width:calc(110px*var(--s));height:calc(200px*var(--s))}
+.stein.hoch span.lsg{flex:1}
+.stein.hoch span+span{border-left:0;border-top:2px solid rgba(255,255,255,.75);margin:0 calc(9px*var(--s))}
+.stein.hoch::after{left:calc(50% - 5px*var(--s));top:calc(50% - 5px*var(--s))}
+.stein.offen{box-shadow:0 0 0 3px var(--gold),0 4px 0 #0a0b0d,0 0 18px var(--gold)}
+.platz{position:absolute;width:calc(240px*var(--s));height:calc(80px*var(--s));border:3px dashed var(--linie);border-radius:calc(11px*var(--s));background:rgba(30,18,8,.25);display:flex;align-items:center;justify-content:center;font-size:calc(17px*var(--s))}
+.platz.hoch{width:calc(110px*var(--s));height:calc(200px*var(--s))}
+.platz.drueber{border-color:var(--gold);background:rgba(255,203,92,.25)}
+.hand{display:flex;flex-wrap:wrap;gap:16px 12px;justify-content:center;margin-top:18px;padding:16px 8px;border-top:2px solid var(--linie);min-height:calc(80px*var(--s) + 40px)}
+.hand .stein{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.hand .stein.weg{visibility:hidden}
+.stein.zieh{position:fixed;left:0;top:0;z-index:20;pointer-events:none;transform:rotate(-3deg);box-shadow:0 18px 24px rgba(0,0,0,.5)}
+.ende{display:flex;justify-content:center;margin-top:16px}
+@media (prefers-reduced-motion:no-preference){.hand .stein.nein{animation:nein .4s}@keyframes nein{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}.stein.neu{animation:klack .25s ease-out}@keyframes klack{from{transform:scale(1.15)}}}
+.stein b{font-weight:600}.zur{margin:0 0 8px}.zur a{color:var(--creme);font-weight:700;text-decoration:none}
+</style>
+<div class="wrap">
+<p class="zur"><a href="index.html">← Zurück zu den Spielen</a></p>
+<h1>Gleichungs-Domino</h1>
+<p>Löse die leuchtende Gleichung. Zieh den Stein mit der richtigen Lösung auf das gestrichelte Feld.</p>
+<div class="leiste"><div class="stufen" role="group" aria-label="Stufe wählen" id="stufen"></div><div class="stand" id="stand" aria-live="polite"></div></div>
+<div class="msg" id="msg" role="status"></div>
+<div class="feld" id="feld"><div class="brett" id="brett"></div></div>
+<div class="hand" id="hand"></div>
+<div class="ende"><button type="button" class="knopf" id="neu">Neues Domino</button></div>
+</div>
+<script>
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const t=(a,b)=>(a===1?'x':a+'x')+(b>0?' + '+b:b<0?' − '+(-b):'');
+// Gleichung mit der Lösung v
+function gleichung(st,v){
+if(st===0){const a=rnd(2,6),b=pick([1,-1])*rnd(2,12);return pick([`${t(1,b)} = ${v+b}`,`${t(a,0)} = ${a*v}`,`${t(a,b)} = ${a*v+b}`,`${t(a,b)} = ${a*v+b}`])}
+if(st===1){const c=rnd(2,4),a=c+rnd(1,4),b=pick([1,-1])*rnd(1,12);return `${t(a,b)} = ${t(c,(a-c)*v+b)}`}
+const k=rnd(2,6),p=rnd(1,Math.min(7,v-1)||1),s=v>1&&Math.random()<.5?-1:1,links=`${k}(${t(1,s*p)})`;
+if(Math.random()<.6)return `${links} = ${k*(v+s*p)}`;const c=rnd(1,k-1),d=k*(v+s*p)-c*v;return `${links} = ${t(c,d)}`}
+const $=s=>document.querySelector(s),KEY='domino-gleichungen-v1',N=8;
+// Schlange auf dem Brett: [x, y, Art] in Brett-Einheiten. r = nach rechts, s = nach links (gespiegelt), h = hochkant
+const PL=[[110,0,'r'],[350,0,'r'],[590,0,'r'],[830,0,'h'],[590,120,'s'],[350,120,'s'],[110,120,'s'],[0,120,'h'],[110,240,'r']];
+let stufe=0,sterne=0,v,gl,pos,fehl,erster,hand,zug=null;
+
+function sichere(){} // Sterne gelten nur, solange die Seite offen ist
+function stand(){$('#stand').innerHTML=`<i>★</i> ${sterne}`;$('#stufen').innerHTML=['A: zwei Schritte','B: x beidseitig','C: Klammern'].map((x,i)=>`<button type="button" class="knopf" data-st="${i}" aria-pressed="${i===stufe}">${x}</button>`).join('')}
+function inhalt(i,art){let g=i<N?gl[i]:'Ziel';if(art==='h'&&i<N){const [l,r]=g.split(' = ');g=`<b>${l}</b><b>= ${r}</b>`}
+const a=`<span class="lsg">${i?'x = '+v[i-1]:'Start'}</span>`,b=`<span>${g}</span>`;return art==='s'?b+a:a+b}
+const lage=i=>`left:calc(${PL[i][0]}px*var(--s));top:calc(${PL[i][1]}px*var(--s))`;
+const klasse=i=>PL[i][2]==='h'?' hoch':PL[i][2]==='s'?' spiegel':'';
+function brett(neuer){let s='';for(let i=0;i<=pos;i++)s+=`<div class="stein${klasse(i)}${i===pos&&pos<N?' offen':''}${i===neuer?' neu':''}" style="${lage(i)};font-weight:600">${inhalt(i,PL[i][2])}</div>`;
+if(pos<N)s+=`<div class="platz${PL[pos+1][2]==='h'?' hoch':''}" id="platz" style="${lage(pos+1)}">hierher</div>`;$('#brett').innerHTML=s;
+const p=$('#platz'),f=$('#feld');if(p&&f.scrollWidth>f.clientWidth)f.scrollLeft=p.offsetLeft-f.clientWidth/2+p.offsetWidth/2}
+function massstab(){const w=$('#feld').clientWidth;document.documentElement.style.setProperty('--s',Math.max(.62,Math.min(1,w/945)))}
+function melde(t,art){const m=$('#msg');m.textContent=t;m.className='msg'+(art?' '+art:'')}
+function neu(){v=mix([2,3,4,5,6,7,8,9,10,11,12,13,14,15]).slice(0,N);gl=v.map(x=>gleichung(stufe,x));pos=0;fehl=0;erster=true;hand=mix([1,2,3,4,5,6,7,8]);
+if(hand[0]===1)hand.push(hand.shift());melde(`Noch ${N} Steine.`);
+$('#hand').innerHTML=hand.map(i=>`<button type="button" class="stein" data-s="${i}" aria-label="Stein x = ${v[i-1]}, ${i<N?gl[i]:'Ziel'}">${inhalt(i,'r')}</button>`).join('');massstab();brett()}
+function lege(i){const el=$(`#hand [data-s="${i}"]`);
+if(i===pos+1){const n=erster?stufe+1:0;sterne+=n;erster=true;pos++;sichere();stand();el.remove();brett(pos);
+ melde(pos===N?(fehl?`Geschafft! Kette fertig, ${fehl} Fehlversuch${fehl>1?'e':''}.`:'Geschafft! Kette fertig, ganz ohne Fehlversuch.'):`Passt!${n?' +'+n+' ★':''} Noch ${N-pos}.`,'gut')}
+else{fehl++;erster=false;el.classList.remove('nein');void el.offsetWidth;el.classList.add('nein');melde(`Passt nicht. Setze ${v[i-1]} für x ein: Stimmt die Gleichung dann?`,'falsch')}}
+// Liegt der gezogene Stein über dem freien Feld?
+function trifft(x,y){const p=$('#platz');if(!p)return false;const r=p.getBoundingClientRect(),t=40;return x>r.left-t&&x<r.right+t&&y>r.top-t&&y<r.bottom+t}
+function bewege(e){const g=zug.geist;g.style.left=e.clientX-zug.dx+'px';g.style.top=e.clientY-zug.dy+'px';$('#platz')?.classList.toggle('drueber',trifft(e.clientX,e.clientY));
+if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12)}
+function fertig(e){if(!zug)return;const {el,geist,i}=zug;zug=null;geist.remove();el.classList.remove('weg');$('#platz')?.classList.remove('drueber');
+if(e.type==='pointerup'&&trifft(e.clientX,e.clientY))lege(i)}
+$('#hand').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-s]');if(!el||zug||e.button>0)return;e.preventDefault();
+const r=el.getBoundingClientRect(),geist=el.cloneNode(true);geist.removeAttribute('data-s');geist.classList.remove('nein');geist.classList.add('zieh');document.body.appendChild(geist);
+zug={el,geist,i:+el.dataset.s,dx:e.clientX-r.left,dy:e.clientY-r.top};el.classList.add('weg');bewege(e)});
+addEventListener('pointermove',e=>{if(zug)bewege(e)});addEventListener('pointerup',fertig);addEventListener('pointercancel',fertig);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.st){stufe=+b.dataset.st;sichere();stand();neu()}
+else if(b.id==='neu')neu();
+else if(b.dataset.s&&e.detail===0)lege(+b.dataset.s)}); // Tastatur: Eingabetaste legt den Stein
+addEventListener('resize',massstab);
+// Holztisch zeichnen
+(function(){const c=document.createElement('canvas'),W=900,H=600,b=150;c.width=W;c.height=H;const x=c.getContext('2d');if(!x)return;
+for(let k=0;k<H/b;k++){const y=k*b;x.fillStyle=['#8a5a33','#7f522e','#94633a','#855630'][k%4];x.fillRect(0,y,W,b);
+for(let i=0;i<70;i++){const yy=y+Math.random()*b,a=Math.random()*6,ph=Math.random()*6;x.strokeStyle=Math.random()<.65?'rgba(50,28,12,.22)':'rgba(255,215,160,.12)';x.lineWidth=.6+Math.random()*2;x.beginPath();for(let px=0;px<=W;px+=30)x.lineTo(px,yy+a*Math.sin(px/W*6.283*(1+i%3)+ph));x.stroke()}
+x.fillStyle='rgba(30,15,5,.6)';x.fillRect(0,y,W,3);x.fillRect((k*337+140)%W,y,3,b)}
+document.body.style.backgroundImage=`url(${c.toDataURL('image/jpeg',.85)})`})();
+stand();neu();
+</script>
+</body></html>

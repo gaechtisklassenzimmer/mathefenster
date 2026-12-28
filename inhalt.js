@@ -88,8 +88,17 @@ const KAPITEL = [
         { text: '2 x auf beiden Seiten', datei: 'blaetter/lernkarte-2.pdf' },
         { text: '3 Gleichungen aufstellen', datei: 'blaetter/lernkarte-3.pdf' }
       ] },
-      { titel: 'Spiele und Simulationen', text: 'Gleichungswaage: Gleichungen auf der Waage lösen', link: 'spiele/gleichungswaage.html', stapel: true },
+      { titel: 'Spiele und Simulationen', text: 'Waage, Fehlerdetektiv, Eule, Domino und Zeitbombe', link: 'spiele/index.html', stapel: true },
       { titel: 'Prüfungsvorbereitung', text: 'Übungen vor der Prüfung', link: '', stapel: true }
+    ],
+    // Seite «Spiele und Simulationen» (spiele/index.html). bild = Vorschau 800 × 500.
+    // lp: true = kleiner «LP»-Kleber: wird von der Lehrperson gestartet.
+    spiele: [
+      { titel: 'Gleichungswaage', text: 'Gleichungen auf die Waage legen und auf beiden Seiten gleich umformen.', link: 'spiele/gleichungswaage.html', bild: 'spiele/vorschau/gleichungswaage.jpg' },
+      { titel: 'Fehlerdetektiv', text: 'In jedem Lösungsweg steckt ein Fehler: Finde die falsche Zeile oder den falschen Pfeil.', link: 'spiele/fehlerdetektiv.html', bild: 'spiele/vorschau/fehlerdetektiv.jpg' },
+      { titel: 'Situation sucht Gleichung', text: 'Die Eule liest eine Alltagssituation vor: Stelle die Gleichung auf und löse sie.', link: 'spiele/situation-sucht-gleichung.html', bild: 'spiele/vorschau/situation-sucht-gleichung.jpg' },
+      { titel: 'Gleichungs-Domino', text: 'Gleichungen lösen und die passenden Steine zu einer Kette legen.', link: 'spiele/domino.html', bild: 'spiele/vorschau/domino.jpg' },
+      { titel: 'Zeitbombe', text: 'Klassenchallenge: Mit gelösten Gleichungen vier Codes knacken, bevor die Zeit abläuft.', link: 'spiele/zeitbombe.html', bild: 'spiele/vorschau/zeitbombe.jpg', lp: true }
     ],
     einheiten: [
       { titel: 'Einheit 1: Termumformung', test: 'niveautests/niveautest-1.html', blaetter: niveaus('blaetter/ab1-niveau-#.pdf') },

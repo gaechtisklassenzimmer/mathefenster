@@ -289,6 +289,36 @@
       ${einheiten}`;
   }
 
+  // Spiele und Simulationen eines Kapitels: Vorschaukarten mit Bild, Titel und einem Satz
+  if (seite === 'spiele') {
+    const k = KAPITEL.find(x => x.id === body.dataset.kapitel);
+    if (!k) { main.innerHTML = '<p>Dieses Kapitel ist nicht in inhalt.js eingetragen.</p>'; return; }
+    document.title = `Spiele und Simulationen – Kapitel ${k.nummer}: ${k.titel} – Mathefenster`;
+    const lk = (lehrer && lehrer.kapitel && lehrer.kapitel[k.id]) || {};
+    const pfad = p => '../' + p;   // Pfade in inhalt.js gelten ab dem Kapitelordner
+    const karten = (k.spiele || []).map(s => {
+      const loes = loesungChips((lk.spiele || {})[s.titel]);
+      return `
+        <div class="spiel">
+          <a class="spiel-karte" href="${esc(pfad(s.link))}">
+            <span class="spiel-bild">
+              ${s.bild ? `<img src="${esc(pfad(s.bild))}" alt="" width="800" height="500" loading="lazy">` : ''}
+              ${s.lp ? '<span class="lp-kleber" title="Wird von der Lehrperson gestartet">LP</span>' : ''}
+            </span>
+            <span class="spiel-titel">${esc(s.titel)}${s.lp ? '<span class="nur-vorlesen"> (wird von der Lehrperson gestartet)</span>' : ''}</span>
+            <span class="spiel-text">${esc(s.text || '')}</span>
+          </a>
+          ${loes ? `<div class="chips nicht-drucken">${loes}</div>` : ''}
+        </div>`;
+    }).join('');
+    main.innerHTML = `
+      ${lehrerLeiste()}
+      <p class="pfad"><a href="../index.html">← Kapitel ${k.nummer}: ${esc(k.titel)}</a></p>
+      <h1>Spiele und Simulationen</h1>
+      <p class="unterzeile">Kapitel ${k.nummer}: ${esc(k.titel)}</p>
+      <div class="spiele-raster">${karten || '<p>Hier folgen bald Spiele.</p>'}</div>`;
+  }
+
   // Lehrpersonen: Passwort eingeben, danach allgemeine Hinweise
   if (seite === 'lehrpersonen') {
     const sperre = document.getElementById('sperre');

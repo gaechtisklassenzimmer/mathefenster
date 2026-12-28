@@ -1,0 +1,380 @@
+<!doctype html><html lang="de-CH"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Zeitbombe – Spiele – Mathefenster</title>
+<link rel="icon" href="../../../assets/logo/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="../../../assets/logo/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../../../assets/logo/apple-touch-icon.png">
+
+
+
+<style>
+/* Layout: Comic-Storyboard. Oben eine feste Leiste mit Countdown, dann ein grosses Bild mit der Bombe, darunter vier Bilder für die Drähte. */
+:root{--page:#e6e9ef;--panel:#ffffff;--ink:#14161c;--muted:#4d5666;--cap:#fff1a8;--warn:#c4271a;--ok:#1d7a38;--bar:#14161c;--bar-fg:#ffffff;
+--blau:#2a6df4;--gruen:#2fa84f;--gelb:#f5c400;--rot:#e03131;
+--display:'Bangers',Impact,'Arial Narrow Bold',sans-serif;--body:'Comic Neue','Comic Sans MS','Chalkboard SE',sans-serif;--mono:'Share Tech Mono',ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d1016;--panel:#1a1f29;--ink:#f2f2ee;--muted:#a9b2c0;--cap:#4b4311;--warn:#ff8f82;--ok:#7be39a;--bar:#000000;--bar-fg:#ffffff;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0d1016;--panel:#1a1f29;--ink:#f2f2ee;--muted:#a9b2c0;--cap:#4b4311;--warn:#ff8f82;--ok:#7be39a;--bar:#000000;--bar-fg:#ffffff;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font-family:var(--body);font-size:18px;font-weight:700;
+  background-image:radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1.3px,transparent 1.6px);background-size:14px 14px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:30}
+button,input{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+
+/* Leiste */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bar);color:var(--bar-fg);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-bottom:4px solid var(--rot)}
+.bar .name{font-family:var(--display);font-size:1.6rem;letter-spacing:.06em;margin-right:auto}
+#barTime{font-family:var(--mono);font-size:2.3rem;line-height:1;min-width:5.2ch;text-align:center;color:#ff6a5a;letter-spacing:.04em}
+#barTime.low{animation:blink 1s steps(2) infinite}
+.bar .cnt{font-size:1rem}
+.btn{cursor:pointer;border:3px solid var(--ink);background:var(--panel);color:var(--ink);padding:6px 14px;border-radius:6px;box-shadow:3px 3px 0 var(--ink);font-weight:700}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.bar .btn{border-color:#fff;box-shadow:none;background:transparent;color:#fff;padding:4px 12px;font-size:.95rem}
+:focus-visible{outline:4px solid var(--gelb);outline-offset:2px}
+
+/* Titelbild */
+.title{padding:26px 0 18px}
+.title h1{font-family:var(--display);font-weight:400;font-size:clamp(3rem,10vw,6.4rem);line-height:.95;margin:0;letter-spacing:.03em;text-shadow:4px 4px 0 var(--rot);text-wrap:balance}
+.title p{margin:10px 0 0;font-size:1.25rem;max-width:46ch;color:var(--muted)}
+
+/* Bilder */
+.frame{position:relative;background:var(--panel);border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);min-width:0}
+.tab{position:absolute;top:-5px;left:-5px;z-index:3;background:var(--ink);color:var(--panel);font-family:var(--display);font-size:1.3rem;padding:2px 14px 0;letter-spacing:.05em}
+.cap{border-top:4px solid var(--ink);background:var(--cap);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;min-height:3.6rem}
+.cap p{margin:0;flex:1 1 280px;font-size:1.15rem}
+.big{background:var(--rot);color:#fff;border:4px solid #14161c;box-shadow:4px 4px 0 #14161c;font-family:var(--display);font-size:1.7rem;letter-spacing:.06em;padding:6px 22px 2px;cursor:pointer;border-radius:4px}
+.big:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #14161c}
+.big[hidden]{display:none}
+
+#scene{display:block;width:100%;height:auto;background:#bcd7ee}
+.bomb.shake{animation:shake .5s}
+.frame.boom{animation:shake .7s}
+.tt{font-family:var(--display);font-size:58px;fill:#fff;stroke:#14161c;stroke-width:7;paint-order:stroke;opacity:0;transition:opacity .1s}
+.running .tt.on{opacity:1}
+#lcdNum{font-family:var(--mono);font-size:76px;fill:#ff4b3a}
+#lcdNum.dim{opacity:.45}
+#lcdNum.ok{fill:#59e08a}
+#lcdLbl{font-family:var(--mono);font-size:20px;fill:#ff9b8f}
+
+.wire path{fill:none;stroke-linecap:butt;stroke-dasharray:100 0 0;transition:stroke-dasharray .55s cubic-bezier(.3,1.6,.5,1)}
+.wire.cut path{stroke-dasharray:44 12 44}
+.spark{opacity:0;transform:scale(0);transform-box:fill-box;transform-origin:center}
+.wire.cut .spark{animation:pop .6s .15s forwards}
+.led{transition:fill .3s}
+#boom,#safe{display:none;transform-box:fill-box;transform-origin:center}
+.lost #boom{display:block;animation:bang .6s cubic-bezier(.2,1.5,.4,1)}
+.won #safe{display:block;animation:bang .6s cubic-bezier(.2,1.5,.4,1)}
+.lost .bomb{opacity:.35}
+
+/* Drahtbilder */
+.wires{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:30px 26px;margin-top:34px}
+.wf{display:flex;flex-direction:column;overflow:hidden}
+.wf .band{padding:20px 14px 8px;display:flex;justify-content:space-between;align-items:baseline;color:var(--c-ink);background:var(--c);border-bottom:5px solid var(--ink);background-image:radial-gradient(rgba(0,0,0,.2) 1.5px,transparent 2px);background-size:9px 9px}
+.wf .band h2{font-family:var(--display);font-weight:400;font-size:2.3rem;margin:0;letter-spacing:.06em;line-height:1.1}
+.wf .band span{font-size:.95rem}
+.wf form{padding:18px 14px 8px;display:flex;flex-direction:column;gap:14px}
+.digits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.digits input{width:100%;min-width:0;aspect-ratio:3/4;text-align:center;font-family:var(--mono);font-size:2.2rem;border:4px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:6px;padding:0}
+.digits input:disabled{opacity:.55}
+.cut-btn{background:var(--c);color:var(--c-ink);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-family:var(--display);font-size:1.5rem;letter-spacing:.06em;padding:6px 10px 2px;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:center;border-radius:4px}
+.cut-btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.cut-btn:disabled{opacity:.5;cursor:default;box-shadow:none}
+.wf .cap{margin-top:auto;min-height:4.4rem;font-size:1.05rem}
+.wf .cap p{flex-basis:100%}
+.msg.bad{color:var(--warn)}.msg.good{color:var(--ok)}
+.wf.err .digits{animation:shake .45s}
+.stamp{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) rotate(-12deg) scale(0);font-family:var(--display);font-size:1.55rem;letter-spacing:.04em;white-space:nowrap;color:var(--c);background:var(--panel);border:5px solid var(--c);padding:4px 12px 0;pointer-events:none;z-index:2;text-shadow:2px 2px 0 var(--ink);-webkit-text-stroke:1px var(--ink)}
+.wf.cut .stamp{animation:stamp .45s .1s forwards}
+.wf.cut .digits input{border-color:var(--c)}
+.foot{margin-top:34px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:var(--muted);font-size:1rem}
+
+.zur{margin:0 0 6px;font-size:1rem}.zur a{color:var(--ink);text-decoration:none}
+.lp-info{margin:0 0 30px;background:var(--panel);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);font-weight:400;font-size:1.05rem}
+.lp-info summary{cursor:pointer;padding:10px 16px;font-family:var(--display);font-size:1.5rem;letter-spacing:.04em;display:flex;align-items:center;gap:12px;list-style:none}
+.lp-info summary::-webkit-details-marker{display:none}
+.lp-info summary::after{content:"▾";margin-left:auto;font-size:1.2rem}.lp-info[open] summary::after{content:"▴"}
+.lp-info .inhalt{padding:0 16px 14px;border-top:3px solid var(--ink)}
+.lp-info p{margin:12px 0}
+.lp-kleber{display:inline-block;background:var(--gelb);color:#14161c;border:3px solid #14161c;border-radius:6px;padding:2px 8px 0;font-family:var(--display);font-size:1.2rem;letter-spacing:.06em;transform:rotate(-6deg);box-shadow:2px 2px 0 #14161c}
+.mission{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-weight:700}
+.mission select{font:inherit;font-weight:700;border:3px solid var(--ink);border-radius:6px;padding:4px 8px;background:var(--panel);color:var(--ink)}
+.pdfs{display:flex;flex-wrap:wrap;gap:8px}
+.pdfs a{border:3px solid var(--ink);border-left-width:10px;border-radius:6px;padding:4px 10px;color:var(--ink);text-decoration:none;font-weight:700;background:var(--panel)}
+.pdfs a:hover{background:var(--cap)}
+.lp-info .klein{color:var(--muted);font-size:.95rem}
+@keyframes blink{50%{opacity:.35}}
+@keyframes shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
+@keyframes pop{0%{opacity:0;transform:scale(0) rotate(-30deg)}40%{opacity:1;transform:scale(1.3) rotate(8deg)}100%{opacity:0;transform:scale(1) rotate(0)}}
+@keyframes bang{0%{transform:scale(.1)}100%{transform:scale(1)}}
+@keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-12deg) scale(2.6);opacity:0}100%{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}#barTime.low{animation:none}}
+</style>
+
+<div class="wrap" id="app">
+  <div class="bar" role="group" aria-label="Status">
+    <span class="name" id="barName">ZEITBOMBE</span>
+    <span id="barTime" aria-label="Restzeit">30:00</span>
+    <span class="cnt" id="barCnt">0 von 4 Drähten</span>
+    <button class="btn" id="snd" type="button" aria-pressed="false">Ton: aus</button>
+    <button class="btn" id="rst" type="button">Neu starten</button>
+  </div>
+
+  <header class="title">
+    <p class="zur"><a href="index.html">← Zurück zu den Spielen</a></p>
+    <h1>Zeitbombe</h1>
+    <p>Vier Drähte, vier Codes, dreissig Minuten. Schneidet alle Drähte durch, bevor die Uhr null zeigt.</p>
+  </header>
+
+  <details class="lp-info" id="lpInfo" open>
+    <summary><span class="lp-kleber">LP</span> Hinweis für die Lehrperson</summary>
+    <div class="inhalt">
+      <p>Dieses Spiel ist eine Klassenchallenge und wird von der Lehrperson gestartet, z. B. am Beamer. Die Klasse arbeitet in vier Farbgruppen an den gedruckten Blättern. Jedes Blatt ergibt eine Ziffer des vierstelligen Farbcodes. Die Gruppen melden ihren Code, die Lehrperson gibt ihn ein und schneidet den Draht durch.</p>
+      <label class="mission">Mission
+        <select id="mission">
+          <option value="0">Grundmission</option>
+          <option value="1">Mission 1</option><option value="2">Mission 2</option><option value="3">Mission 3</option>
+          <option value="4">Mission 4</option><option value="5">Mission 5</option>
+        </select>
+      </label>
+      <p>Druckvorlagen zur gewählten Mission (je Farbe 4 Blätter, PDF):</p>
+      <div class="pdfs" id="pdfs"></div>
+      <p class="klein">Codes und Lösungen zu Mission 1–5 stehen auf den Lehrerblättern in der Ansicht für Lehrpersonen (Seite «Spiele und Simulationen»). Der Countdown läuft weiter, wenn die Seite neu geladen wird; beim Schliessen des Tabs wird er gelöscht.</p>
+    </div>
+  </details>
+
+  <section class="frame" id="main" aria-labelledby="capMain">
+    <span class="tab">Bild 1</span>
+    <svg id="scene" viewBox="0 0 960 480" role="img" aria-label="Eine Bombe aus Dynamitstangen mit Zeitanzeige und vier farbigen Drähten">
+      <defs>
+        <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.4" fill="#9cc2e6"/><circle cx="12" cy="12" r="2.4" fill="#9cc2e6"/></pattern>
+      </defs>
+      <rect width="960" height="480" fill="#bcd7ee"/><rect width="960" height="480" fill="url(#dots)"/>
+      <rect x="0" y="412" width="960" height="68" fill="#8a6a4a"/><path d="M0 412H960" stroke="#14161c" stroke-width="6"/>
+      <g stroke="#14161c" stroke-width="2" opacity=".35"><path d="M0 440H960M0 466H960"/></g>
+      <text class="tt" id="tick" x="150" y="86" transform="rotate(-9 150 86)">TICK</text>
+      <text class="tt" id="tack" x="750" y="86" transform="rotate(8 750 86)">TACK</text>
+      <g class="bomb" id="bomb">
+        <g id="sticks"></g>
+        <g stroke="#14161c" stroke-width="5">
+          <rect x="330" y="100" width="300" height="200" rx="14" fill="#3c4252"/>
+        </g>
+        <g fill="#7b8396" stroke="#14161c" stroke-width="3"><circle cx="350" cy="120" r="7"/><circle cx="610" cy="120" r="7"/><circle cx="350" cy="280" r="7"/><circle cx="610" cy="280" r="7"/></g>
+        <rect x="352" y="122" width="256" height="100" rx="8" fill="#0d1511" stroke="#14161c" stroke-width="4"/>
+        <text id="lcdLbl" x="366" y="148">BEREIT</text>
+        <text id="lcdNum" class="dim" x="480" y="208" text-anchor="middle">30:00</text>
+        <g id="leds"></g>
+        <g id="wires"></g>
+      </g>
+      <g id="boom" transform="translate(480 240)"></g>
+      <g id="safe" transform="translate(480 232) rotate(-8)">
+        <rect x="-270" y="-62" width="540" height="124" rx="10" fill="#2fa84f" stroke="#14161c" stroke-width="7"/>
+        <text x="0" y="34" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="92" fill="#fff" stroke="#14161c" stroke-width="3" paint-order="stroke" textLength="480" lengthAdjust="spacingAndGlyphs">ENTSCHÄRFT!</text>
+      </g>
+    </svg>
+    <div class="cap">
+      <p id="capMain">Alarm im Schulhaus! Der verrückte Professor hat eine Bombe versteckt. Sobald ihr bereit seid, wird sie aktiviert.</p>
+      <button class="big" id="start" type="button">Bombe aktivieren</button>
+    </div>
+  </section>
+
+  <section class="wires" aria-label="Die vier Drähte" id="wireGrid"></section>
+
+  <div class="foot">
+    <span id="fails">Fehlversuche: 0</span>
+    <span>Jeder Draht hat seinen eigenen vierstelligen Code.</span>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DURATION=30*60*1000;
+/* Die Codes stehen nur als Prüfsumme in der Seite. */
+const WIRES=[
+ {id:'blau',name:'BLAU',c:'#2a6df4',ink:'#ffffff',h:'5bc417f9',sx:405,ex:150},
+ {id:'gruen',name:'GRÜN',c:'#2fa84f',ink:'#ffffff',h:'5a4eddb0',sx:455,ex:330},
+ {id:'gelb',name:'GELB',c:'#f5c400',ink:'#14161c',h:'87dbfb23',sx:505,ex:630},
+ {id:'rot',name:'ROT',c:'#e03131',ink:'#ffffff',h:'147bf238',sx:555,ex:810}];
+const CODES=[
+ {blau:'5bc417f9',gruen:'5a4eddb0',gelb:'87dbfb23',rot:'147bf238'},
+ {blau:'5d2fe69f',gruen:'ba50b6c7',gelb:'99b34d91',rot:'acf60502'},
+ {blau:'f7e1fb9',gruen:'9621f37c',gelb:'53ede41e',rot:'79b77d69'},
+ {blau:'77fc8f4c',gruen:'79648978',gelb:'afa4da8e',rot:'434f2b9a'},
+ {blau:'901c2141',gruen:'3882940e',gelb:'1162c922',rot:'18fc5301'},
+ {blau:'d02de466',gruen:'29faad8b',gelb:'90bf834',rot:'63e92845'}];
+const PDFS=[
+ [['Blau · Stufe A','zeitbombe/grundmission-blau.pdf','#2a6df4'],['Grün · Stufe B','zeitbombe/grundmission-gruen.pdf','#2fa84f'],['Gelb · Stufe B','zeitbombe/grundmission-gelb.pdf','#f5c400'],['Rot · Stufe C','zeitbombe/grundmission-rot.pdf','#e03131']]
+].concat([1,2,3,4,5].map(n=>[[`Mission ${n}: alle 16 Blätter (Blau A, Grün B, Gelb C, Rot D)`,`zeitbombe/mission-${n}.pdf`,'#14161c']]));
+function hash(s){let x=0x811c9dc5;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,0x01000193)>>>0}return x.toString(16)}
+const KEY='zeitbombe-v1'; // Sitzungsspeicher: gelöscht, wenn der Tab geschlossen wird
+let S={end:null,cut:{},fails:0,result:null,left:0,m:0};
+try{const r=JSON.parse(sessionStorage.getItem(KEY)||'null');if(r&&typeof r==='object')S={...S,...r,cut:r.cut||{},m:Math.min(5,Math.max(0,+r.m||0))}}catch(e){}
+const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- Bild aufbauen ---------- */
+function star(R,r,n,j){let p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n,k=i%2?r:R*(1+(((i*7)%5)-2)*j);p.push((Math.cos(a)*k).toFixed(1)+','+(Math.sin(a)*k).toFixed(1))}return p.join(' ')}
+$('boom').innerHTML=`<polygon points="${star(470,250,14,.05)}" fill="#ffd23f" stroke="#14161c" stroke-width="7"/>
+<polygon points="${star(340,170,12,.06)}" fill="#ff7a1a" stroke="#14161c" stroke-width="5"/>
+<polygon points="${star(210,100,11,.05)}" fill="#fff2a8" stroke="#14161c" stroke-width="4"/>
+<text x="0" y="62" text-anchor="middle" transform="rotate(-6)" font-family="Bangers,Impact,sans-serif" font-size="190" fill="#d62718" stroke="#14161c" stroke-width="9" paint-order="stroke" textLength="640" lengthAdjust="spacingAndGlyphs">BOOM!</text>`;
+let st='';
+for(const side of [0,1]){
+  const flip=x=>side?960-x:x;
+  for(const y of [118,176,234]){
+    const x0=side?625:100;
+    st+=`<rect x="${x0}" y="${y}" width="235" height="52" rx="12" fill="#d93b2b" stroke="#14161c" stroke-width="5"/>
+    <path d="M${x0+14} ${y+13}H${x0+221}" stroke="#f3796b" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  st+=`<g fill="#fff" stroke="#14161c" stroke-width="3"><rect x="${flip(215)-(side?60:0)}" y="180" width="60" height="44" rx="4"/></g>
+   <text x="${flip(215)-(side?60:0)+30}" y="213" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="32" fill="#14161c">TNT</text>
+   <g fill="#2a2f3a" stroke="#14161c" stroke-width="3"><rect x="${flip(165)-(side?16:0)}" y="108" width="16" height="188" rx="3"/><rect x="${flip(300)-(side?16:0)}" y="108" width="16" height="188" rx="3"/></g>`;
+}
+$('sticks').innerHTML=st;
+$('leds').innerHTML=WIRES.map(w=>`<circle class="led" id="led-${w.id}" cx="${w.sx}" cy="256" r="11" fill="${w.c}" stroke="#14161c" stroke-width="3"/>`).join('');
+$('wires').innerHTML=WIRES.map(w=>{
+  const d=`M${w.sx} 296 C${w.sx} 376 ${w.ex} 330 ${w.ex} 420`;
+  return `<g class="wire" id="wire-${w.id}">
+   <rect x="${w.ex-28}" y="418" width="56" height="20" rx="4" fill="#5b6272" stroke="#14161c" stroke-width="3"/><circle cx="${w.ex}" cy="428" r="4" fill="#14161c"/>
+   <path d="${d}" pathLength="100" stroke="#14161c" stroke-width="20"/>
+   <path d="${d}" pathLength="100" stroke="${w.c}" stroke-width="11"/>
+   <g class="spark" id="spark-${w.id}"><polygon points="${star(40,17,8,0)}" fill="#fff36b" stroke="#14161c" stroke-width="4"/>
+     <text x="0" y="-48" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="34" fill="#fff" stroke="#14161c" stroke-width="6" paint-order="stroke">SNIP!</text></g>
+   <rect x="${w.ex-38}" y="446" width="76" height="26" rx="4" fill="${w.c}" stroke="#14161c" stroke-width="3"/>
+   <text x="${w.ex}" y="467" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="21" letter-spacing="1.5" fill="${w.ink}">${w.name}</text></g>`}).join('');
+function placeSparks(){
+  for(const w of WIRES){const p=document.querySelector(`#wire-${w.id} path`),L=p.getTotalLength(),pt=p.getPointAtLength(L*.5);
+    $('spark-'+w.id).setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`)}}
+placeSparks();
+
+/* ---------- Drahtbilder ---------- */
+const scissors='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 17M8.5 16.5 20 7"/></svg>';
+$('wireGrid').innerHTML=WIRES.map((w,i)=>`
+ <article class="frame wf" id="f-${w.id}" style="--c:${w.c};--c-ink:${w.ink}">
+  <span class="tab">Bild ${i+2}</span>
+  <div class="band"><h2>${w.name}</h2><span>Draht ${i+1} von 4</span></div>
+  <form autocomplete="off" novalidate>
+   <div class="digits">${[1,2,3,4].map(n=>`<input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off" aria-label="Draht ${w.name.toLowerCase()}, Ziffer ${n}">`).join('')}</div>
+   <button class="cut-btn" type="submit">${scissors}<span>Schneiden</span></button>
+  </form>
+  <div class="cap"><p class="msg" aria-live="polite" id="m-${w.id}"></p></div>
+  <div class="stamp" aria-hidden="true">DURCHTRENNT</div>
+ </article>`).join('');
+
+const frames={};
+for(const w of WIRES){
+  const f=$('f-'+w.id),ins=[...f.querySelectorAll('input')];frames[w.id]={f,ins,btn:f.querySelector('.cut-btn')};
+  ins.forEach((el,i)=>{
+    el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value&&ins[i+1])ins[i+1].focus()});
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Backspace'&&!el.value&&ins[i-1]){ins[i-1].focus();ins[i-1].value='';e.preventDefault()}
+      else if(e.key==='ArrowLeft'&&ins[i-1])ins[i-1].focus();
+      else if(e.key==='ArrowRight'&&ins[i+1])ins[i+1].focus()});
+    el.addEventListener('focus',()=>el.select());
+    el.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,4);if(!t)return;e.preventDefault();ins.forEach((x,k)=>x.value=t[k]||'');(ins[Math.min(t.length,3)]).focus()});
+  });
+  f.querySelector('form').addEventListener('submit',e=>{e.preventDefault();tryCut(w)});
+}
+
+/* ---------- Ton ---------- */
+let sound=false,actx=null;
+function beep(f,len,type,vol){if(!sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type||'square';o.frequency.value=f;g.gain.value=vol||.05;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+len);o.stop(actx.currentTime+len)}catch(e){}}
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent='Ton: '+(sound?'ein':'aus');$('snd').setAttribute('aria-pressed',sound);if(sound)beep(660,.12)};
+
+/* ---------- Ablauf ---------- */
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const remaining=()=>S.result?S.left:S.end?Math.max(0,S.end-Date.now()):DURATION;
+const cutCount=()=>WIRES.filter(w=>S.cut[w.id]).length;
+let lastSec=-1;
+
+function tryCut(w){
+  const fr=frames[w.id];
+  if(S.end===null||S.result||S.cut[w.id])return;
+  const code=fr.ins.map(i=>i.value).join(''),msg=$('m-'+w.id);
+  fr.f.classList.remove('err');msg.className='msg';
+  if(code.length<4){msg.textContent='Bitte alle vier Ziffern eingeben.';msg.classList.add('bad');fr.ins.find(i=>!i.value).focus();return}
+  if(hash((S.m?'zb'+S.m:'zb')+'|'+w.id+'|'+code)===CODES[S.m][w.id]){
+    S.cut[w.id]=true;beep(880,.25,'sawtooth',.06);
+    if(cutCount()===4){const left=remaining();S.result='won';S.left=left}
+    save();render(true);
+  }else{
+    S.fails++;save();beep(150,.35,'sawtooth',.07);
+    msg.textContent='Falscher Code! Prüft eure Rechnungen noch einmal.';msg.classList.add('bad');
+    void fr.f.offsetWidth;fr.f.classList.add('err');fr.ins[0].focus();fr.ins[0].select();
+    $('fails').textContent='Fehlversuche: '+S.fails;
+  }
+}
+
+function caption(){
+  const r=remaining(),n=cutCount();
+  if(S.result==='won')return `Geschafft! Alle vier Drähte sind durchtrennt, die Bombe ist entschärft. Restzeit: ${mmss(S.left)}.`;
+  if(S.result==='lost')return 'BOOM! Die Zeit ist abgelaufen. Der Professor lacht. Vielleicht klappt es beim nächsten Versuch.';
+  if(S.end===null)return 'Alarm im Schulhaus! Der verrückte Professor hat eine Bombe versteckt. Sobald ihr bereit seid, wird sie aktiviert.';
+  if(r<60000)return 'Weniger als eine Minute! Jetzt schnell!';
+  if(r<300000)return `Nur noch ${Math.ceil(r/60000)} Minuten! ${n?'Noch '+(4-n)+(4-n===1?' Draht':' Drähte')+'.':''}`;
+  if(n===0)return 'Die Uhr läuft! Findet die vier Codes und schneidet die Drähte durch.';
+  const last=WIRES.filter(w=>S.cut[w.id]).pop();
+  return `${n} von 4 Drähten sind durchtrennt. Weiter so! Noch ${4-n} ${4-n===1?'Draht':'Drähte'}.`;
+}
+
+function render(snip){
+  const run=S.end!==null&&!S.result,r=remaining();
+  document.body.classList.toggle('running',run);
+  $('main').classList.toggle('lost',S.result==='lost');
+  $('main').classList.toggle('won',S.result==='won');
+  const num=$('lcdNum'),bar=$('barTime');
+  num.textContent=mmss(r);bar.textContent=mmss(r);
+  num.classList.toggle('dim',S.end===null);num.classList.toggle('ok',S.result==='won');
+  bar.classList.toggle('low',run&&r<60000);
+  $('lcdLbl').textContent=S.result==='won'?'SICHER':S.result==='lost'?'BOOM':S.end===null?'BEREIT':'AKTIV';
+  $('capMain').textContent=caption();
+  $('barName').textContent='ZEITBOMBE'+(S.m?' · MISSION '+S.m:'');
+  const ms=$('mission');ms.value=String(S.m);ms.disabled=S.end!==null;
+  ms.title=S.end!==null?'Zum Wechseln zuerst «Neu starten»':'';
+  $('pdfs').innerHTML=PDFS[S.m].map(p=>`<a href="${p[1]}" target="_blank" rel="noopener" style="border-left-color:${p[2]}">${p[0]}</a>`).join('');
+  $('start').hidden=S.end!==null;
+  $('barCnt').textContent=`${cutCount()} von 4 Drähten`;
+  $('fails').textContent='Fehlversuche: '+S.fails;
+  for(const w of WIRES){
+    const fr=frames[w.id],cut=!!S.cut[w.id],lock=S.end===null||!!S.result||cut;
+    fr.f.classList.toggle('cut',cut);
+    $('wire-'+w.id).classList.toggle('cut',cut);
+    $('led-'+w.id).setAttribute('fill',cut?'#2a2f3a':w.c);
+    fr.ins.forEach(i=>i.disabled=lock);fr.btn.disabled=lock;
+    const m=$('m-'+w.id);
+    if(cut){m.textContent='SNIP! Der Draht ist durchtrennt.';m.className='msg good'}
+    else if(S.end===null&&!m.textContent){m.textContent='Erst die Bombe aktivieren.'}
+    else if(S.end!==null&&m.textContent==='Erst die Bombe aktivieren.'){m.textContent=''}
+  }
+  if(snip){$('bomb').classList.remove('shake');void $('bomb').getBoundingClientRect();$('bomb').classList.add('shake')}
+}
+
+function loop(){
+  if(S.end!==null&&!S.result){
+    const r=S.end-Date.now(),sec=Math.ceil(r/1000);
+    if(r<=0){S.result='lost';S.left=0;save();render();beep(90,1.2,'sawtooth',.12);$('main').classList.add('boom');return}
+    if(sec!==lastSec){
+      lastSec=sec;render();
+      const odd=sec%2===1;$('tick').classList.toggle('on',odd);$('tack').classList.toggle('on',!odd);
+      beep(sec<=10?1200:900,.05,'square',.04);
+    }
+  }
+}
+setInterval(loop,200);
+
+$('mission').onchange=()=>{if(S.end===null){S.m=+$('mission').value;save();render()}};
+$('start').onclick=()=>{S={end:Date.now()+DURATION,cut:{},fails:0,result:null,left:0,m:S.m};$('lpInfo').open=false;save();lastSec=-1;beep(500,.2);render();frames.blau.ins[0].focus()};
+let confirmT=null;
+$('rst').onclick=()=>{
+  if(!confirmT){$('rst').textContent='Wirklich neu starten?';confirmT=setTimeout(()=>{confirmT=null;$('rst').textContent='Neu starten'},4000);return}
+  clearTimeout(confirmT);confirmT=null;$('rst').textContent='Neu starten';
+  S={end:null,cut:{},fails:0,result:null,left:0,m:S.m};save();
+  $('main').classList.remove('boom');
+  for(const w of WIRES){frames[w.id].ins.forEach(i=>i.value='');$('m-'+w.id).textContent='';frames[w.id].f.classList.remove('err')}
+  $('tick').classList.remove('on');$('tack').classList.remove('on');
+  render();
+};
+
+/* Beim Laden: abgelaufene Zeit erkennen */
+if(S.end!==null&&!S.result&&Date.now()>=S.end){S.result='lost';S.left=0;save()}
+render();
+</script>
+
+</body></html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Situation sucht Gleichung – Spiele – Mathefenster</title>
+<link rel="icon" href="../../../assets/logo/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="../../../assets/logo/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../../../assets/logo/apple-touch-icon.png">
+
+
+
+<style>
+/* Eine Spalte: Eule mit Sprechknöpfen, dann Schritt 1 (Gleichung) und Schritt 2 (Lösung) */
+:root{--bg:#f5f8f7;--karte:#fff;--text:#2b3643;--leise:#5b6672;--akzent:#23766a;--akzent-text:#fff;--linie:#d6e2df;--terra:#b8533a;
+--gut:#1f7a4d;--gut-hell:#e2f3e8;--falsch:#b0412b;--falsch-hell:#fbe8e3;--stern:#d9932b;
+--titel:Outfit,"Segoe UI",system-ui,sans-serif;--lauf:Calibri,"Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d252f;--karte:#2b3643;--text:#eef3f2;--leise:#b2bdc4;--akzent:#85dccb;--akzent-text:#2b3643;--linie:#3e4b5a;--terra:#f2a18d;--gut:#7fd8a6;--gut-hell:#24463a;--falsch:#f2a18d;--falsch-hell:#4a3133;--stern:#f0b95a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d252f;--karte:#2b3643;--text:#eef3f2;--leise:#b2bdc4;--akzent:#85dccb;--akzent-text:#2b3643;--linie:#3e4b5a;--terra:#f2a18d;--gut:#7fd8a6;--gut-hell:#24463a;--falsch:#f2a18d;--falsch-hell:#4a3133;--stern:#f0b95a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font:18px/1.5 var(--lauf)}
+.wrap{max-width:600px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 60px}
+h1{font:700 clamp(1.9rem,6vw,2.6rem)/1.1 var(--titel);margin:0 0 6px}h1 span{color:var(--terra)}
+.kap{margin:0;color:var(--leise);font-weight:700}.lead{color:var(--leise);margin:0 0 14px}
+.leiste{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.stufen{display:flex;gap:6px;flex-wrap:wrap}
+.stand{font:700 1.4rem var(--titel)}.stand i{color:var(--stern);font-style:normal}
+button{font:600 1rem var(--titel);color:var(--text);background:transparent;border:2px solid var(--linie);border-radius:9px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--akzent)}button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+button.pri,button[aria-pressed="true"]{background:var(--akzent);border-color:var(--akzent);color:var(--akzent-text)}
+button:disabled{cursor:default}
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:16px;margin-top:16px}
+.figur{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-top:8px solid var(--terra)}
+.figur svg{width:130px;height:auto;flex:none}
+.sprich{flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.text{margin:0;font-size:1.15rem}
+.x{margin:0;font-weight:700}
+h2{font:700 1.15rem var(--titel);margin:0 0 8px}
+.zeile{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{font:600 1.25rem var(--titel);color:var(--text);background:var(--bg);border:2px solid var(--linie);border-radius:9px;padding:8px 10px;width:min(100%,16em)}
+input:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+#los{width:6em}
+.tasten{margin-top:8px}.tasten button{min-width:44px}
+.msg{margin:10px 0 0;font-weight:700}.msg.gut{color:var(--gut)}.msg.falsch{color:var(--falsch)}.msg:empty{display:none}
+.schnabel{transform-origin:65px 70px}
+.spricht .schnabel{animation:red .28s infinite alternate}
+@keyframes red{to{transform:scaleY(1.9)}}
+@media (prefers-reduced-motion:reduce){.spricht .schnabel{animation:none}}
+#neu{margin-top:18px}
+.klein{color:var(--leise);font-size:.95rem;margin-top:24px}.zur{margin:0 0 8px}.zur a{color:var(--akzent);font-weight:700;text-decoration:none}
+</style>
+<div class="wrap">
+<p class="zur"><a href="index.html">← Zurück zu den Spielen</a></p>
+<p class="kap">Kapitel 1: Gleichungen</p>
+<h1>Situation sucht <span>Gleichung</span></h1>
+<p class="lead">Hör der Eule zu. Schreib zuerst die Gleichung, dann löse sie.</p>
+<div class="leiste"><div class="stufen" role="group" aria-label="Stufe wählen" id="stufen"></div><div class="stand" id="stand" aria-live="polite"></div></div>
+<div class="karte figur" id="figur">
+<svg viewBox="0 0 130 150" role="img" aria-label="Eule Frieda">
+<path d="M22 40L28 6L52 28Z M108 40L102 6L78 28Z" fill="#8a5a3c"/>
+<ellipse cx="65" cy="84" rx="52" ry="60" fill="#8a5a3c"/><ellipse cx="65" cy="104" rx="34" ry="36" fill="#f2dcb8"/>
+<path d="M50 100q5 6 10 0 5 6 10 0 5 6 10 0M55 116q5 6 10 0 5 6 10 0" stroke="#c99f6b" stroke-width="3" fill="none"/>
+<circle cx="43" cy="52" r="22" fill="#fff"/><circle cx="87" cy="52" r="22" fill="#fff"/><circle cx="45" cy="54" r="9" fill="#2b3643"/><circle cx="85" cy="54" r="9" fill="#2b3643"/><circle cx="48" cy="50" r="3" fill="#fff"/><circle cx="88" cy="50" r="3" fill="#fff"/>
+<g stroke="#23766a" stroke-width="4" fill="none"><circle cx="43" cy="52" r="23"/><circle cx="87" cy="52" r="23"/><path d="M62 50h6"/></g>
+<path class="schnabel" d="M56 70h18l-9 14Z" fill="#e8962f"/>
+<path d="M14 80q-12 30 10 46M116 80q12 30-10 46" stroke="#6e4630" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M45 143v6M53 144v6M77 144v6M85 143v6" stroke="#e8962f" stroke-width="5" stroke-linecap="round"/></svg>
+<div class="sprich"><div class="zeile"><button type="button" class="pri" id="hoer">▶ Vorlesen</button><button type="button" id="lang">Langsamer</button><button type="button" id="zeig" aria-pressed="false">Text zeigen</button></div>
+<p class="x" id="wofuer"></p><p class="text" id="text" hidden></p></div></div>
+<div class="karte"><h2>1. Wie heisst die Gleichung?</h2>
+<div class="zeile"><input id="gl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. 2x + 3 = 11" aria-label="Deine Gleichung"><button type="button" class="pri" id="pruefG">Prüfen</button></div>
+<div class="zeile tasten" id="tasten"></div><p class="msg" id="mg" role="status"></p><button type="button" id="hilfe" hidden>Gleichung zeigen</button></div>
+<div class="karte" id="teil2" hidden><h2>2. Löse die Gleichung</h2>
+<div class="zeile"><span>x =</span><input id="los" inputmode="decimal" autocomplete="off" aria-label="Lösung für x"><button type="button" class="pri" id="pruefL">Prüfen</button></div>
+<p class="msg" id="ml" role="status"></p></div>
+<button type="button" id="neu">Neue Situation</button>
+<p class="klein">Sterne gibt es beim ersten Versuch, je einen Teil für die Gleichung und für die Lösung: Stufe A je 1, B je 2, C je 3. Sie werden nicht gespeichert.</p>
+</div>
+<script>
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+const nm=()=>pick(['Lina','Noah','Mia','Luca','Elin','Ben','Sara','Jan']);
+// Jede Situation: t = Text, x = wofür x steht, g = Gleichung, v = Lösung, need = Zahlen, die vorkommen müssen (je eine Variante), a = Antwortsatz
+const S=[[
+()=>{const k=rnd(2,5),x=rnd(9,18),p=rnd(3,8),T=k*x+p;return {t:`${nm()} kauft ${k} Kinotickets und ein Popcorn für ${p} Franken. Alles zusammen kostet ${T} Franken.`,x:'den Preis von einem Ticket',g:`${k}x + ${p} = ${T}`,v:x,need:[[p],[T]],a:`Ein Ticket kostet ${x} Franken.`}},
+()=>{const s=rnd(20,60),w=rnd(5,15),x=rnd(4,12),T=s+w*x,n=nm();return {t:`${n} hat schon ${s} Franken gespart. Jede Woche kommen ${w} Franken dazu. ${n} möchte ${T} Franken haben.`,x:'die Anzahl Wochen',g:`${w}x + ${s} = ${T}`,v:x,need:[[s],[T]],a:`Nach ${x} Wochen ist genug Geld da.`}},
+()=>{const b=rnd(8,30),r=rnd(5,40);return {t:`${nm()} kauft ein Buch für ${b} Franken. Danach sind noch ${r} Franken im Portemonnaie.`,x:'das Geld vor dem Einkauf',g:`x − ${b} = ${r}`,v:r+b,need:[[b],[r]],a:`Vorher waren es ${r+b} Franken.`}},
+()=>{const k=rnd(3,8),x=rnd(3,9);return {t:`${k} Kinder kaufen je ein Eis. Jedes Eis kostet gleich viel. Zusammen bezahlen sie ${k*x} Franken.`,x:'den Preis von einem Eis',g:`${k}x = ${k*x}`,v:x,need:[[k*x]],a:`Ein Eis kostet ${x} Franken.`}},
+()=>{const g=pick([10,15,20,25]),p=rnd(2,6),x=rnd(3,12),T=g+p*x;return {t:`Ein Handyabo kostet ${g} Franken Grundgebühr und ${p} Franken für jedes Gigabyte. Diesen Monat beträgt die Rechnung ${T} Franken.`,x:'die Anzahl Gigabyte',g:`${p}x + ${g} = ${T}`,v:x,need:[[g],[T]],a:`Es waren ${x} Gigabyte.`}}],
+[
+()=>{const c=rnd(3,6),a=c+rnd(2,4),x=rnd(3,10),g=(a-c)*x;return {t:`Beim Veloverleih Adler kostet eine Stunde ${a} Franken. Beim Veloverleih Bär bezahlt man ${g} Franken Grundgebühr und dann ${c} Franken pro Stunde. Wann kosten beide gleich viel?`,x:'die Anzahl Stunden',g:`${a}x = ${c}x + ${g}`,v:x,need:[[g]],a:`Nach ${x} Stunden kosten beide gleich viel.`}},
+()=>{const w2=rnd(2,5),w1=w2+rnd(2,5),x=rnd(3,9),s1=rnd(10,30),s2=s1+(w1-w2)*x;return {t:`Ben hat ${s1} Franken und spart jede Woche ${w1} Franken. Sara hat ${s2} Franken und spart jede Woche ${w2} Franken. Wann haben beide gleich viel?`,x:'die Anzahl Wochen',g:`${w1}x + ${s1} = ${w2}x + ${s2}`,v:x,need:[[s1],[s2]],a:`Nach ${x} Wochen haben beide gleich viel.`}},
+()=>{const x=rnd(4,12),k=rnd(4,6),m=k-rnd(1,2),d=(k-m)*x;return {t:`${k} gleiche Kisten wiegen so viel wie ${m} solche Kisten und ${d} Kilogramm zusammen.`,x:'das Gewicht von einer Kiste',g:`${k}x = ${m}x + ${d}`,v:x,need:[[d]],a:`Eine Kiste wiegt ${x} Kilogramm.`}}],
+[
+()=>{const k=rnd(3,6),x=rnd(8,16),p=rnd(3,7),T=k*(x+p);return {t:`${k} Freunde gehen ins Schwimmbad. Jeder bezahlt den Eintritt und dazu ${p} Franken für den Bus. Zusammen kostet es ${T} Franken.`,x:'den Preis von einem Eintritt',g:`${k}(x + ${p}) = ${T}`,v:x,need:[[p,k*p],[T]],a:`Ein Eintritt kostet ${x} Franken.`}},
+()=>{const k=rnd(3,6),x=rnd(9,20),p=rnd(2,6),T=k*(x-p);return {t:`In ${k} Säcken sind gleich viele Äpfel. Aus jedem Sack werden ${p} Äpfel herausgenommen. Jetzt sind es zusammen noch ${T} Äpfel.`,x:'die Anzahl Äpfel, die am Anfang in einem Sack waren',g:`${k}(x − ${p}) = ${T}`,v:x,need:[[p,k*p],[T]],a:`Am Anfang waren ${x} Äpfel in jedem Sack.`}},
+()=>{const x=rnd(5,20),d=rnd(2,9),U=4*x+2*d;return {t:`Ein rechteckiger Garten ist ${d} Meter länger als breit. Der Zaun rundherum ist ${U} Meter lang.`,x:'die Breite in Metern',g:`2(x + x + ${d}) = ${U}`,v:x,need:[[d,2*d],[U]],a:`Der Garten ist ${x} Meter breit.`}}]];
+// Liest einen Term und gibt [Anzahl x, Zahl] zurück
+function term(s){let i=0;const t=s.match(/\d+(\.\d+)?|x|[-+*\/()]/g)||[];if(t.join('')!==s)throw 0;
+const summe=()=>{let v=produkt();while(t[i]==='+'||t[i]==='-'){const o=t[i++]==='+'?1:-1,w=produkt();v=[v[0]+o*w[0],v[1]+o*w[1]]}return v};
+const mal=(a,b)=>{if(a[0]&&b[0])throw 0;return [a[0]*b[1]+b[0]*a[1],a[1]*b[1]]};
+const produkt=()=>{let v=faktor();for(;;){if(t[i]==='*'){i++;v=mal(v,faktor())}else if(t[i]==='/'){i++;const w=faktor();if(w[0]||!w[1])throw 0;v=[v[0]/w[1],v[1]/w[1]]}else if(t[i]==='x'||t[i]==='(')v=mal(v,faktor());else return v}};
+const faktor=()=>{const c=t[i++];if(c==='-'){const v=faktor();return [-v[0],-v[1]]}if(c==='x')return [1,0];if(c==='('){const v=summe();if(t[i++]!==')')throw 0;return v}if(/^\d/.test(c))return [0,+c];throw 0};
+const v=summe();if(i<t.length)throw 0;return v}
+const norm=s=>s.toLowerCase().replace(/\s|'|’|fr\.?|franken/g,'').replace(/[−–]/g,'-').replace(/[·×•]/g,'*').replace(/[:÷]/g,'/').replace(/,/g,'.');
+const linear=s=>{const p=norm(s).split('=');if(p.length!==2||!p[0]||!p[1])throw 0;const l=term(p[0]),r=term(p[1]);return [l[0]-r[0],l[1]-r[1]]};
+// true oder ein Hinweis
+function pruefeGleichung(eingabe,s){let e;try{e=linear(eingabe)}catch(f){return norm(eingabe).includes('=')?'Das kann ich nicht lesen. Benutze x, Zahlen, + − · : und Klammern.':'Eine Gleichung braucht ein = Zeichen.'}
+const n=norm(eingabe);if(!n.includes('x'))return 'Die gesuchte Zahl heisst x. x fehlt noch.';
+if(/^x=[\d.]+$|^[\d.]+=x$/.test(n))return 'Das ist schon die Lösung. Schreib zuerst die Gleichung zur Geschichte.';
+const m=linear(s.g),gleich=k=>Math.abs(e[0]-k*m[0])<1e-9&&Math.abs(e[1]-k*m[1])<1e-9;
+if(!gleich(1)&&!gleich(-1))return 'Noch nicht. Hör nochmals zu: Was kostet oder zählt wie viel, und was ergibt das zusammen?';
+const zahlen=(n.match(/\d+(\.\d+)?/g)||[]).map(Number);
+if(!s.need.every(a=>a.some(z=>zahlen.includes(z))))return 'Fast. Schreib die Zahlen so hin, wie sie in der Geschichte vorkommen, noch nichts ausrechnen.';
+return true}
+const $=x=>document.querySelector(x),KEY='situation-gleichung-v1';
+let stufe=0,sterne=0,akt,letzte=-1,vg,vl,okG,okL;
+
+function sichere(){} // Sterne gelten nur, solange die Seite offen ist
+function stand(){$('#stand').innerHTML=`<i>★</i> ${sterne}`;$('#stufen').innerHTML=['A: zwei Schritte','B: x beidseitig','C: Klammern'].map((x,i)=>`<button type="button" data-st="${i}" aria-pressed="${i===stufe}">${x}</button>`).join('')}
+// Vorlesen mit der Stimme des Geräts
+const tts=window.speechSynthesis;let stimme=null;
+function waehle(){if(!tts)return;const d=tts.getVoices().filter(v=>v.lang.toLowerCase().startsWith('de'));const gut=v=>(/natural|online|google|premium|enhanced/i.test(v.name)?4:0)+(/de[-_]ch/i.test(v.lang)?2:0)+(/de[-_]de/i.test(v.lang)?1:0);stimme=d.sort((a,b)=>gut(b)-gut(a))[0]||null}
+if(tts){waehle();tts.onvoiceschanged=waehle}
+function zeigeText(an){$('#text').hidden=!an;$('#zeig').setAttribute('aria-pressed',an);$('#zeig').textContent=an?'Text verstecken':'Text zeigen'}
+function stumm(){if(tts)tts.cancel();$('#figur').classList.remove('spricht')}
+function sprich(tempo){if(!tts){zeigeText(true);return}stumm();
+const u=new SpeechSynthesisUtterance(`${akt.t} x steht für ${akt.x}. Schreib die Gleichung.`);u.lang=stimme?stimme.lang:'de-DE';if(stimme)u.voice=stimme;u.rate=tempo;u.pitch=1.15;
+u.onstart=()=>$('#figur').classList.add('spricht');u.onend=()=>$('#figur').classList.remove('spricht');
+u.onerror=e=>{$('#figur').classList.remove('spricht');if(e.error!=='canceled'&&e.error!=='interrupted'){zeigeText(true);melde('#mg','Vorlesen geht auf diesem Gerät nicht. Lies den Text.','falsch')}};tts.speak(u)}
+function melde(w,t,art){const m=$(w);m.textContent=t;m.className='msg'+(art?' '+art:'')}
+function neu(){stumm();let i;do i=rnd(0,S[stufe].length-1);while(i===letzte);letzte=i;akt=S[stufe][i]();vg=vl=0;okG=okL=false;
+$('#text').textContent=akt.t;$('#wofuer').textContent='x steht für '+akt.x+'.';zeigeText(!tts);
+for(const id of ['#gl','#los']){$(id).value='';$(id).disabled=false}melde('#mg','');melde('#ml','');$('#hilfe').hidden=true;$('#teil2').hidden=true}
+function gutschrift(erster){const n=erster?stufe+1:0;sterne+=n;sichere();stand();return n?` +${n} ★`:''}
+function gleichungFertig(text){okG=true;$('#gl').disabled=true;$('#hilfe').hidden=true;$('#teil2').hidden=false;melde('#mg',text,'gut');$('#los').focus({preventScroll:true})}
+function pruefG(){if(okG||!$('#gl').value.trim())return;vg++;const r=pruefeGleichung($('#gl').value,akt);
+if(r===true)gleichungFertig('Die Gleichung stimmt!'+gutschrift(vg===1));else{melde('#mg',r,'falsch');if(vg>=3)$('#hilfe').hidden=false}}
+function pruefL(){if(okL||!$('#los').value.trim())return;vl++;
+if(Number(norm($('#los').value).replace(/^x=/,''))===akt.v){okL=true;$('#los').disabled=true;melde('#ml',`Richtig! ${akt.a}${gutschrift(vl===1)}`,'gut')}
+else melde('#ml','Noch nicht. Mach die Probe: Setze deine Zahl für x in die Gleichung ein.','falsch')}
+$('#tasten').innerHTML=['x','+','−','·',':','=','(',')'].map(z=>`<button type="button" data-z="${z}">${z}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.st){stufe=+b.dataset.st;letzte=-1;sichere();stand();neu()}
+else if(b.dataset.z){const f=$('#gl');if(f.disabled)return;const a=f.selectionStart??f.value.length,z=f.selectionEnd??a;f.setRangeText(b.dataset.z,a,z,'end');f.focus()}
+else if(b.id==='hoer')sprich(.95);else if(b.id==='lang')sprich(.7);
+else if(b.id==='zeig')zeigeText($('#text').hidden);
+else if(b.id==='pruefG')pruefG();else if(b.id==='pruefL')pruefL();
+else if(b.id==='hilfe'){$('#gl').value=akt.g;gleichungFertig('So sieht die Gleichung aus. Löse sie jetzt selber.')}
+else if(b.id==='neu')neu()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='gl')pruefG();if(e.target.id==='los')pruefL()}});
+addEventListener('pagehide',stumm);
+stand();neu();
+</script>
+</body></html>

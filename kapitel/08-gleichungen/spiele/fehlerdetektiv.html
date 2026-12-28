@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Fehlerdetektiv – Spiele – Mathefenster</title>
+<link rel="icon" href="../../../assets/logo/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="../../../assets/logo/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../../../assets/logo/apple-touch-icon.png">
+
+
+
+<style>
+/* Eine Spalte: Stufe wählen, Fall als Rechenblatt, Urteil darunter. Farben aus dem Logo mathefenster */
+:root{--bg:#f5f8f7;--karte:#fff;--text:#2b3643;--leise:#5b6672;--akzent:#23766a;--akzent-text:#fff;--linie:#d6e2df;--terra:#b8533a;
+--gut:#1f7a4d;--gut-hell:#e2f3e8;--falsch:#b0412b;--falsch-hell:#fbe8e3;--stern:#d9932b;
+--titel:Outfit,"Segoe UI",system-ui,sans-serif;--lauf:Calibri,"Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d252f;--karte:#2b3643;--text:#eef3f2;--leise:#b2bdc4;--akzent:#85dccb;--akzent-text:#2b3643;--linie:#3e4b5a;--terra:#f2a18d;--gut:#7fd8a6;--gut-hell:#24463a;--falsch:#f2a18d;--falsch-hell:#4a3133;--stern:#f0b95a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d252f;--karte:#2b3643;--text:#eef3f2;--leise:#b2bdc4;--akzent:#85dccb;--akzent-text:#2b3643;--linie:#3e4b5a;--terra:#f2a18d;--gut:#7fd8a6;--gut-hell:#24463a;--falsch:#f2a18d;--falsch-hell:#4a3133;--stern:#f0b95a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font:18px/1.5 var(--lauf)}
+.wrap{max-width:600px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 60px}
+h1{font:700 clamp(1.9rem,6vw,2.6rem)/1.1 var(--titel);margin:0 0 6px}h1 span{color:var(--terra)}
+.kap{margin:0;color:var(--leise);font-weight:700}.lead{color:var(--leise);margin:0 0 14px}
+.leiste{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.stufen{display:flex;gap:6px;flex-wrap:wrap}
+.stand{font:700 1.4rem var(--titel)}.stand i{color:var(--stern);font-style:normal}
+button{font:600 1rem var(--titel);color:var(--text);background:transparent;border:2px solid var(--linie);border-radius:9px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--akzent)}button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+button.pri,button[aria-pressed="true"]{background:var(--akzent);border-color:var(--akzent);color:var(--akzent-text)}
+button:disabled{cursor:default}
+.blatt{background:var(--karte);border:1px solid var(--linie);border-top:8px solid var(--terra);border-radius:14px;padding:16px 8px;margin-top:16px}
+.zeile,.pfeile{display:grid;grid-template-columns:minmax(64px,1fr) minmax(0,230px) minmax(64px,1fr);align-items:center;gap:4px}
+.gl{grid-column:2;display:grid;grid-template-columns:1fr 2em 1fr;width:100%;font:600 1.3rem var(--titel);font-variant-numeric:tabular-nums;padding:8px 4px;color:var(--text)}
+.gl span:nth-child(2){text-align:center}.gl span:first-child{text-align:right}.gl span:last-child{text-align:left}
+button.gl{border:2px dashed var(--linie);opacity:1}
+button.gl.gut{border:2px solid var(--gut);background:var(--gut-hell);color:var(--text)}
+button.gl.ok{border:2px solid var(--linie);color:var(--leise)}
+.pfeile{height:46px;color:var(--akzent);font:700 1rem var(--titel)}
+.pfeile div{display:flex;align-items:center;gap:4px;white-space:nowrap;margin-block:-8px}
+.pfeile .li{grid-column:1;justify-content:flex-end}.pfeile .re{grid-column:3;justify-content:flex-start}
+.pfeile button{display:flex;align-items:center;gap:4px;white-space:nowrap;margin-block:-8px;min-height:50px;padding:0 6px;color:inherit;font:inherit;border:2px dashed var(--linie)}
+.pfeile button.gut{border:2px solid var(--gut);background:var(--gut-hell)}
+.pfeile button.ok{border:2px solid var(--linie);color:var(--leise)}
+.urteil{margin:14px 0;padding:12px 14px;border-radius:10px;border:1px solid var(--linie);background:var(--karte)}
+.urteil.gut{background:var(--gut-hell)}.urteil.schlecht{background:var(--falsch-hell)}
+.urteil:empty{display:none}
+.klein{color:var(--leise);font-size:.95rem;margin-top:24px}.zur{margin:0 0 8px}.zur a{color:var(--akzent);font-weight:700;text-decoration:none}
+</style>
+<div class="wrap">
+<p class="zur"><a href="index.html">← Zurück zu den Spielen</a></p>
+<p class="kap">Kapitel 1: Gleichungen</p>
+<h1>Fehler<span>detektiv</span></h1>
+<p class="lead">In jedem Lösungsweg steckt genau ein Fehler. Tippe die erste Stelle an, die nicht stimmt: einen Pfeil oder eine Zeile.</p>
+<div class="leiste"><div class="stufen" role="group" aria-label="Stufe wählen" id="stufen"></div><div class="stand" id="stand" aria-live="polite"></div></div>
+<main><div class="blatt" id="blatt"></div><div class="urteil" id="urteil" role="status"></div>
+<button type="button" class="pri" id="neu">Nächster Fall</button></main>
+<p class="klein">Beim ersten Versuch gibt es Sterne: Stufe A 1 Stern, B 2 Sterne, C 3 Sterne. Sie werden nicht gespeichert.</p>
+</div>
+<script>
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+const seite=(a,b)=>{const x=a?(a===1?'x':a+'x'):'';if(!x)return String(b);return x+(b>0?' + '+b:b<0?' − '+(-b):'')};
+const E=(a,b,c,d)=>({a,b,c,d});
+// Start der Gleichung je Stufe (ax+b = cx+d, mit k: k(x+p) = d)
+// dreh = Fall mit falscher Umkehroperation: b so wählen, dass auch der falsche Weg aufgeht
+function zahlB(n,dreh){const s=pick([1,-1,-1]);if(!dreh)return s*rnd(2,12);const t=n%2?n:n/2,l=[];for(let z=t;z<=16;z+=t)if(z>1)l.push(z);return s*pick(l)}
+function start(st,dreh){const v=rnd(2,9);
+if(st===0){const a=rnd(2,8),b=zahlB(a,dreh);return {v,e:E(a,b,0,a*v+b)}}
+if(st===1){const c=rnd(2,4),a=c+rnd(2,4),b=zahlB(a-c,dreh);return {v,e:E(a,b,c,(a-c)*v+b)}}
+const k=rnd(2,6),p=rnd(2,7);return {v,k,p,e:E(k,k*p,0,k*(v+p))}}
+function schritte(e){const s=[];
+if(e.c)s.push({art:'x',op:'− '+(e.c===1?'x':e.c+'x'),n:e.c});
+if(e.b)s.push({art:'z',op:(e.b>0?'− ':'+ ')+Math.abs(e.b),n:e.b});
+s.push({art:'t',n:e.a-e.c});return s}
+function richtig(e,s){if(s.art==='x')return E(e.a-s.n,e.b,0,e.d);if(s.art==='z')return E(e.a,0,e.c,e.d-s.n);if(s.art==='k')return E(e.a,e.b,e.c,e.d);return E(1,0,0,e.d/e.a)}
+// Mögliche Fehler eines Schritts: [Ergebnis, Erklärung]
+function fehler(e,s,f){const l=[],r=richtig(e,s);
+if(s.art==='x'){l.push([E(e.a+s.n,e.b,0,e.d),`Bei ${s.op} werden die x weniger, nicht mehr. Richtig ist ${seite(r.a,r.b)} = ${r.d}.`]);
+ l.push([E(e.a,e.b,0,e.d),`${s.op} wurde nur rechts gerechnet. Links muss es auch weg.`])}
+if(s.art==='z'){l.push([E(r.a,0,r.c,e.d),`${s.op} wurde nur links gerechnet. Rechts muss es auch gemacht werden.`]);
+ l.push([E(r.a,0,r.c,e.d+s.n),`Rechts wurde falsch herum gerechnet. Auch dort gilt ${s.op}.`]);
+ l.push([E(r.a,0,r.c,r.d+pick([-2,-1,1,2])),`Rechenfehler: ${e.d} ${s.op} = ${r.d}.`])}
+if(s.art==='k'){l.push([E(f.k,f.p,0,e.d),`Klammer falsch aufgelöst: ${f.k} muss auch mit ${f.p} multipliziert werden.`]);
+ l.push([E(1,f.k*f.p,0,e.d),`Klammer falsch aufgelöst: ${f.k} muss auch mit x multipliziert werden.`]);
+ l.push([E(f.k,f.k+f.p,0,e.d),`Klammer falsch aufgelöst: ${f.k} · ${f.p} = ${f.k*f.p}, nicht ${f.k+f.p}.`])}
+if(s.art==='t'){l.push([E(1,0,0,e.d-e.a),`Vor dem x steht «mal ${e.a}». Darum muss geteilt werden: ${e.d} : ${e.a} = ${r.d}.`]);
+ l.push([E(1,0,0,r.d+pick([-1,1])),`Rechenfehler: ${e.d} : ${e.a} = ${r.d}.`])}
+return l}
+const gutZahl=n=>Number.isInteger(n)&&n>0;
+function fall(st){const dreh=Math.random()<(st===2?.35:.55);
+for(;;){const f=start(st,dreh),kl=st===2;
+let plan=schritte(f.e);if(kl)plan=[{art:'k',op:'Klammer'},...plan];
+const wo=dreh?plan.findIndex(s=>s.art==='z'):kl&&Math.random()<.5?0:rnd(0,plan.length-1);
+let e=f.e;const z=[{l:kl?`${f.k}(x + ${f.p})`:seite(e.a,e.b),r:kl?String(e.d):seite(e.c,e.d)}];
+let erkl='',ok=true,amPfeil=false;
+for(let i=0;i<plan.length;i++){let s=plan[i];
+ // nach dem Fehler folgerichtig weiterrechnen
+ if(i>wo){const rest=schritte(e);s=rest[0];if(!s)break;if(e.a===1&&!e.b&&!e.c)break}
+ let n,op=s.art==='t'?': '+e.a:s.op;
+ if(i===wo&&dreh){const zahl=Math.abs(e.b),falsch=(e.b>0?'+ ':'− ')+zahl,gut=richtig(e,s);n=E(gut.a,0,gut.c,e.d+e.b);op=falsch;amPfeil=true;
+  erkl=`Falsche Umkehrung: Bei «${e.b>0?'+':'−'} ${zahl}» muss man ${s.op} rechnen, nicht ${falsch}. Richtig ist ${seite(gut.a,0)} = ${seite(gut.c,gut.d)}.`}
+ else if(i===wo){const m=pick(fehler(e,s,f));n=m[0];erkl=m[1]}else n=richtig(e,s);
+ if(n.a<1||!gutZahl(n.d)||n.c<0){ok=false;break}
+ z.push({op,l:seite(n.a,n.b),r:seite(n.c,n.d)});e=n;
+ if(e.a===1&&!e.b&&!e.c&&i>=wo)break}
+// Weg muss bei x = Zahl enden
+if(ok&&e.a===1&&!e.b&&!e.c&&e.d!==f.v&&z.length>wo+1)return {z,wo:wo+1,ziel:2*(wo+1)-(amPfeil?1:0),erkl,v:f.v}}}
+const bogen=(rechts)=>`<svg width="20" height="56" viewBox="0 0 20 56" aria-hidden="true" ${rechts?'':'style="transform:scaleX(-1)"'}><path d="M3 6C19 12 19 42 5 49" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 50L13 50L8 41Z" fill="currentColor"/></svg>`;
+const $=s=>document.querySelector(s),KEY='detektiv-gleichungen-v1';
+let stufe=0,sterne=0,akt,versuche,fertig;
+
+function sichere(){} // Sterne gelten nur, solange die Seite offen ist
+function stand(){$('#stand').innerHTML=`<i>★</i> ${sterne}`;$('#stufen').innerHTML=['A: zwei Schritte','B: x beidseitig','C: Klammern'].map((t,i)=>`<button type="button" data-st="${i}" aria-pressed="${i===stufe}">${t}</button>`).join('')}
+function neu(){akt=fall(stufe);versuche=0;fertig=false;$('#urteil').textContent='';$('#urteil').className='urteil';
+$('#blatt').innerHTML=akt.z.map((z,i)=>{const inh=`<span>${z.l}</span><span>=</span><span>${z.r}</span>`;
+if(!i)return `<div class="zeile"><div class="gl">${inh}</div></div>`;
+const k=`type="button" data-p="${2*i-1}"`;
+const pf=z.op==='Klammer'?`<div class="pfeile"><div class="li"><button ${k}>Klammer auflösen</button></div></div>`:`<div class="pfeile"><div class="li"><button ${k} aria-label="Pfeil links zu Zeile ${i+1}: ${z.op}">${z.op} ${bogen(false)}</button></div><div class="re"><button ${k} aria-label="Pfeil rechts zu Zeile ${i+1}: ${z.op}">${bogen(true)} ${z.op}</button></div></div>`;
+return pf+`<div class="zeile"><button type="button" class="gl" data-p="${2*i}" aria-label="Zeile ${i+1}: ${z.l} = ${z.r}">${inh}</button></div>`}).join('')}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.st){stufe=+d.st;sichere();stand();neu()}
+else if(b.id==='neu')neu();
+else if(d.p&&!fertig){const p=+d.p,u=$('#urteil'),gleiche=document.querySelectorAll(`[data-p="${p}"]`);versuche++;
+if(p===akt.ziel){fertig=true;gleiche.forEach(x=>x.classList.add('gut'));const n=versuche===1?stufe+1:0;sterne+=n;sichere();stand();u.className='urteil gut';u.textContent=`Erwischt! ${n?'+'+n+' ★ ':''}${akt.erkl} Die richtige Lösung ist x = ${akt.v}.`}
+else{u.className='urteil schlecht';u.textContent=p<akt.ziel?(p%2?'Dieser Pfeil stimmt noch.':'Diese Zeile stimmt noch.')+' Such weiter unten.':'Hier ist schon vorher etwas schiefgelaufen. Such weiter oben.';gleiche.forEach(x=>{x.classList.add('ok');x.disabled=true})}}});
+stand();neu();
+</script>
+</body></html>
