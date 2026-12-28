@@ -319,6 +319,62 @@
       <div class="spiele-raster">${karten || '<p>Hier folgen bald Spiele.</p>'}</div>`;
   }
 
+  // Passwortformular (#sperre) einrichten; nach Erfolg wird der Schlüssel für die Sitzung gemerkt
+  function passwortFormular(beiErfolg) {
+    const form = document.querySelector('#sperre form');
+    const meldung = document.getElementById('meldung');
+    const feld = document.getElementById('passwort');
+    if (!window.crypto || !crypto.subtle) {
+      meldung.textContent = 'Dieser Browser unterstützt die Entschlüsselung nicht. Bitte einen aktuellen Browser verwenden.';
+      form.querySelector('button').disabled = true;
+      return;
+    }
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const knopf = form.querySelector('button');
+      knopf.disabled = true; meldung.className = 'meldung'; meldung.textContent = 'Wird geprüft …';
+      let schl;
+      try {
+        schl = await schluesselAus(feld.value);
+        await ladeDaten(schl);
+      } catch (e) {
+        meldung.className = 'meldung fehler';
+        meldung.textContent = 'Das Passwort ist nicht korrekt.';
+        knopf.disabled = false; feld.select();
+        return;
+      }
+      try { sessionStorage.setItem(SPEICHER, zuB64(schl)); } catch (e) { /* */ }
+      setzeAnsicht('lehrer');
+      beiErfolg(schl);
+    });
+  }
+
+  // Zeitbombe: nur nach dem Passwort. Das Spiel ist verschlüsselt und läuft in einem Rahmen über die ganze Seite.
+  if (seite === 'zeitbombe') {
+    window.mfHerunterladen = async (name, dateiname) => {
+      const url = URL.createObjectURL(new Blob([await ladeVerschluesselt(name, schluessel)], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = dateiname; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    };
+    const zeigeSpiel = async schl => {
+      schluessel = schl;
+      try {
+        const html = new TextDecoder().decode(await ladeVerschluesselt('zb-spiel', schl));
+        const rahmen = document.createElement('iframe');
+        rahmen.className = 'spiel-rahmen'; rahmen.title = 'Zeitbombe'; rahmen.srcdoc = html;
+        document.body.classList.add('vollbild');
+        main.replaceChildren(rahmen);
+        rahmen.addEventListener('load', () => rahmen.focus());
+      } catch (e) {
+        document.getElementById('meldung').textContent = 'Das Spiel konnte nicht geladen werden.';
+      }
+    };
+    if (schluessel) await zeigeSpiel(schluessel);
+    else passwortFormular(zeigeSpiel);
+    return;
+  }
+
   // Lehrpersonen: Passwort eingeben, danach allgemeine Hinweise
   if (seite === 'lehrpersonen') {
     const sperre = document.getElementById('sperre');
@@ -336,29 +392,6 @@
       }
       return;
     }
-    const form = sperre.querySelector('form');
-    const meldung = document.getElementById('meldung');
-    const feld = document.getElementById('passwort');
-    if (!window.crypto || !crypto.subtle) {
-      meldung.textContent = 'Dieser Browser unterstützt die Entschlüsselung nicht. Bitte einen aktuellen Browser verwenden.';
-      form.querySelector('button').disabled = true;
-      return;
-    }
-    form.addEventListener('submit', async ev => {
-      ev.preventDefault();
-      const knopf = form.querySelector('button');
-      knopf.disabled = true; meldung.className = 'meldung'; meldung.textContent = 'Wird geprüft …';
-      try {
-        const schl = await schluesselAus(feld.value);
-        await ladeDaten(schl);
-        try { sessionStorage.setItem(SPEICHER, zuB64(schl)); } catch (e) { /* */ }
-        setzeAnsicht('lehrer');
-        location.href = `${wurzel}index.html`;
-      } catch (e) {
-        meldung.className = 'meldung fehler';
-        meldung.textContent = 'Das Passwort ist nicht korrekt.';
-        knopf.disabled = false; feld.select();
-      }
-    });
+    passwortFormular(() => { location.href = `${wurzel}index.html`; });
   }
 })();

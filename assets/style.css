@@ -189,6 +189,10 @@ a.kachel:hover, a.kachel:focus-visible { transform: translateY(-3px); box-shadow
 .kachel-text { color: var(--leise); }
 .kachel .chips { margin-top: 4px; }
 
+/* Zeitbombe nach der Freischaltung: Spiel über die ganze Seite */
+body.vollbild { overflow: hidden; }
+.spiel-rahmen { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 50; background: #e6e9ef; }
+
 /* Spiele und Simulationen: Vorschaukarten */
 .spiele-raster { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin: 24px 0 32px; }
 .spiel { display: flex; flex-direction: column; gap: 8px; }
