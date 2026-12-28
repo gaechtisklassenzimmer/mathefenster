@@ -188,9 +188,10 @@
       for (let n = 1; n <= anzahl; n++) {
         reihe.push(eigene.find(k => k.nummer === n) || { id: `platz-${stufe}-${n}`, nummer: n, platzhalter: true });
       }
+      const plan = lehrerAnsicht ? (lehrer.jahresplanung || []).filter(j => j.stufe === stufe) : [];
       return `
         <section class="stufe">
-          <h2>${stufe}. Oberstufe</h2>
+          <div class="stufe-kopf"><h2>${stufe}. Oberstufe</h2>${plan.length ? `<span class="chips nicht-drucken">${loesungChips(plan.map(j => ({ ...j, text: 'Jahresplanung' })))}</span>` : ''}</div>
           <div class="karussell">
             <button type="button" class="pfeil" data-richtung="-1" aria-label="${stufe}. Oberstufe: nach links">‹</button>
             <div class="spur" tabindex="0" aria-label="Kapitel der ${stufe}. Oberstufe">
@@ -296,6 +297,13 @@
       sperre.hidden = true; hinweise.hidden = false;
       hinweise.insertAdjacentHTML('afterbegin', `<p class="nicht-drucken"><a href="${wurzel}index.html" data-zur-lehreransicht>← Zur Ansicht für Lehrpersonen</a></p>`);
       hinweise.querySelector('[data-zur-lehreransicht]').addEventListener('click', () => setzeAnsicht('lehrer'));
+      const plaene = lehrer.jahresplanung || [];
+      if (plaene.length) {
+        hinweise.querySelector('h2').insertAdjacentHTML('beforebegin', `
+          <h2>Jahresplanung</h2>
+          <p>Wochenplanung, Lernziele (Lehrplan) und Material je Oberstufe (PDF).</p>
+          <div class="chips">${loesungChips(plaene)}</div>`);
+      }
       return;
     }
     const form = sperre.querySelector('form');

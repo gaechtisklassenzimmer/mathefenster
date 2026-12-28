@@ -132,7 +132,9 @@ a.fenster-karte:hover .fenster-titel { color: var(--akzent); }
 
 /* Startseite: Reihen pro Oberstufe zum Wischen */
 .stufe { margin-top: 28px; }
-.stufe h2 { margin: 0 0 8px; }
+.stufe h2 { margin: 0; }
+.stufe-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 8px; }
+.stufe-kopf .chips { margin: 0; }
 .karussell { display: flex; align-items: center; gap: 8px; }
 .spur {
   flex: 1; min-width: 0; display: flex; gap: 20px; overflow-x: auto;

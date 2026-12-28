@@ -28,7 +28,7 @@ const KAPITEL = [
   {
     id: '01-brueche',
     stufe: 2,
-    nummer: 1,
+    nummer: 2,
     titel: 'Brüche',
     kurz: 'Erweitern, kürzen, vergleichen, umwandeln und mit Brüchen rechnen.',
     ziele: [
@@ -69,8 +69,8 @@ const KAPITEL = [
   },
   {
     id: '08-gleichungen',
-    stufe: 1,
-    nummer: 8,
+    stufe: 2,
+    nummer: 1,
     aktuell: true,
     titel: 'Gleichungen',
     kurz: 'Gleichungen mit der Waage verstehen, umformen und selbst aufstellen.',
@@ -97,6 +97,45 @@ const KAPITEL = [
       { titel: 'Einheit 3: Gleichungen selber aufstellen', test: 'niveautests/niveautest-3.html', blaetter: niveaus('blaetter/ab3-niveau-#.pdf') }
     ]
   },
-  // Beispiel für ein späteres Kapitel (erscheint grau, bis es fertig ist):
-  // { id: '02-terme', nummer: 2, titel: 'Terme', kurz: '…', geplant: true }
+
+  // ---------- Geplante Kapitel gemäss Jahresplanung 2027/28 ----------
+  // Erscheinen auf der Startseite blass mit «folgt» und ohne Link.
+  // Wenn ein Kapitel fertig ist: Ordner anlegen, Eintrag oben nach dem Muster
+  // von Brüche ausbauen und  geplant: true  entfernen.
+
+  // 1. Oberstufe (Mathefenster 7)
+  { id: '7-01-symmetrie', stufe: 1, nummer: 1, titel: 'Symmetrie und Abbildungen', geplant: true },
+  { id: '7-02-natuerliche-zahlen', stufe: 1, nummer: 2, titel: 'Rechnen mit natürlichen Zahlen', geplant: true },
+  { id: '7-03-winkel', stufe: 1, nummer: 3, titel: 'Winkel und Konstruieren', geplant: true },
+  { id: '7-04-groessen', stufe: 1, nummer: 4, titel: 'Grössen umrechnen', geplant: true },
+  { id: '7-05-daten-prozente', stufe: 1, nummer: 5, titel: 'Daten und Prozente', geplant: true },
+  { id: '7-06-zufall', stufe: 1, nummer: 6, titel: 'Zufall und Wahrscheinlichkeit', geplant: true },
+  { id: '7-07-flaechen', stufe: 1, nummer: 7, titel: 'Flächen und Figuren', geplant: true },
+  { id: '7-08-negative-zahlen', stufe: 1, nummer: 8, titel: 'Negative Zahlen und Koordinaten', geplant: true },
+  { id: '7-09-wuerfel-quader', stufe: 1, nummer: 9, titel: 'Würfel und Quader', geplant: true },
+  { id: '7-10-terme', stufe: 1, nummer: 10, titel: 'Variablen und Terme', geplant: true },
+  { id: '7-11-gleichungen-waage', stufe: 1, nummer: 11, titel: 'Gleichungen mit der Waage', geplant: true },
+
+  // 2. Oberstufe (Mathefenster 8); Kapitel 1 Gleichungen und 2 Brüche stehen oben
+  { id: '8-03-dreisatz', stufe: 2, nummer: 3, titel: 'Dreisatz und Proportionalität', geplant: true },
+  { id: '8-04-prozent-massstab', stufe: 2, nummer: 4, titel: 'Prozent und Massstab', geplant: true },
+  { id: '8-05-kaufen', stufe: 2, nummer: 5, titel: 'Kaufen und Bezahlen', geplant: true },
+  { id: '8-06-graphen', stufe: 2, nummer: 6, titel: 'Graphen und Bewegung', geplant: true },
+  { id: '8-07-pythagoras', stufe: 2, nummer: 7, titel: 'Pythagoras', geplant: true },
+  { id: '8-08-kreis', stufe: 2, nummer: 8, titel: 'Kreis', geplant: true },
+  { id: '8-09-prisma-zylinder', stufe: 2, nummer: 9, titel: 'Prisma und Zylinder', geplant: true },
+  { id: '8-10-daten-zufall', stufe: 2, nummer: 10, titel: 'Daten und Zufall', geplant: true },
+
+  // 3. Oberstufe (Mathefenster 9)
+  { id: '9-01-repetition', stufe: 3, nummer: 1, titel: 'Start und Repetition', geplant: true },
+  { id: '9-02-geld', stufe: 3, nummer: 2, titel: 'Rund ums Geld', geplant: true },
+  { id: '9-03-funktionen', stufe: 3, nummer: 3, titel: 'Funktionen und Geraden', geplant: true },
+  { id: '9-04-potenzen', stufe: 3, nummer: 4, titel: 'Potenzen und Wurzeln', geplant: true },
+  { id: '9-05-gleichungen-formeln', stufe: 3, nummer: 5, titel: 'Gleichungen und Formeln', geplant: true },
+  { id: '9-06-aehnlichkeit', stufe: 3, nummer: 6, titel: 'Ähnlichkeit und Streckung', geplant: true },
+  { id: '9-07-geometrie', stufe: 3, nummer: 7, titel: 'Geometrie anwenden', geplant: true },
+  { id: '9-08-koerper', stufe: 3, nummer: 8, titel: 'Geometrische Körper', geplant: true },
+  { id: '9-09-daten-kombinatorik', stufe: 3, nummer: 9, titel: 'Daten und Kombinatorik', geplant: true },
+  { id: '9-10-lehre', stufe: 3, nummer: 10, titel: 'Fit für die Lehre', geplant: true },
+  { id: '9-11-muster-projekt', stufe: 3, nummer: 11, titel: 'Muster und Projekt', geplant: true }
 ];
