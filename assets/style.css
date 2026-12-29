@@ -169,25 +169,61 @@ a.fenster-karte:hover .fenster-titel { color: var(--akzent); }
   .kapitel-bild { max-width: 420px; }
 }
 
-/* Drei Kacheln: Dossier, Theorie, Prüfungsvorbereitung */
-.kacheln { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 32px 0 28px; }
+/* Kacheln der Kapitelseite: links gross «Niveautests», daneben zwei Spalten mit je zwei Kacheln.
+   Farbe je Kachel über --k (aus seite.js, passend zum Symbolbild). */
+.kacheln { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 32px 0 28px; }
 .kachel {
-  display: flex; flex-direction: column; gap: 6px;
+  --k: var(--f-1);
+  display: flex; gap: 14px; align-items: center;
   background: var(--karte); color: var(--text); text-decoration: none;
-  border: 1px solid var(--linie); border-top: 6px solid var(--f-1); border-radius: var(--radius);
-  padding: 16px 18px; min-height: 120px;
+  border: 1px solid var(--linie); border-top: 6px solid var(--k); border-radius: var(--radius);
+  padding: 14px 16px 14px 18px; min-height: 120px;
   transition: transform .15s ease, box-shadow .15s ease;
 }
-.kachel:nth-child(3n+2) { border-top-color: var(--f-2); }
-.kachel:nth-child(3n+3) { border-top-color: var(--f-3); }
 a.kachel:hover, a.kachel:focus-visible { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(43, 54, 67, .12); }
+.kachel-inhalt { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; align-self: stretch; justify-content: center; }
+.kachel-symbol { flex: 0 0 auto; width: 74px; color: var(--k); }
+.kachel-symbol svg { display: block; width: 100%; height: auto; }
 .kachel-stapel { display: flex; flex-direction: column; gap: 16px; }
-.kachel-stapel .kachel { flex: 1; min-height: 0; padding-top: 12px; padding-bottom: 12px; }
-.kacheln > .kachel-stapel .kachel:nth-child(1) { border-top-color: var(--f-3); }
-.kacheln > .kachel-stapel .kachel:nth-child(2) { border-top-color: var(--f-4); }
-.kachel-titel { font-weight: bold; font-size: 1.2em; }
+.kachel-stapel .kachel { flex: 1 1 auto; }
+/* Kachel mit mehreren Knöpfen: Symbol klein oben rechts, Knöpfe über die ganze Breite */
+.kachel.blaetter { position: relative; }
+.kachel.blaetter .kachel-symbol { position: absolute; top: 12px; right: 14px; width: 54px; }
+.kachel.blaetter .kachel-titel { padding-right: 62px; }
+.kachel-titel { font-weight: bold; font-size: 1.2em; line-height: 1.25; }
 .kachel-text { color: var(--leise); }
-.kachel .chips { margin-top: 4px; }
+.kachel .chips { margin-top: 4px; gap: 6px; }
+.kachel .chip { padding: 5px 10px; font-size: .9em; }
+/* Grosse Kachel: Symbolbild unten rechts */
+.kachel.gross { flex-direction: column; align-items: stretch; padding: 20px 22px; }
+.kachel.gross .kachel-inhalt { justify-content: flex-start; flex: 0 0 auto; }
+.kachel.gross .kachel-titel { font-size: 1.6em; }
+.kachel.gross .kachel-symbol { width: min(58%, 190px); margin: auto 0 0 auto; }
+.kachel-los {
+  align-self: flex-start; margin-top: 8px; padding: 8px 16px; border-radius: 999px;
+  background: var(--k); color: var(--akzent-text); font-weight: bold;
+}
+@media (max-width: 600px) {
+  .kachel.gross .kachel-symbol { width: 130px; margin-top: -40px; }
+}
+/* Kopf einer Unterseite mit Symbolbild (z. B. Niveautests) */
+.seiten-kopf { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+.seiten-kopf .kachel-symbol { width: 110px; }
+@media (max-width: 600px) { .seiten-kopf .kachel-symbol { width: 72px; } }
+.lernkarten { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-bottom: 20px; }
+.karte.lernkarte {
+  display: flex; align-items: center; gap: 14px; border-top: 6px solid var(--k);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.karte.lernkarte:hover, .karte.lernkarte:focus-visible { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(43, 54, 67, .12); border-color: var(--linie); border-top-color: var(--k); }
+.lernkarte .einheit-nummer { background: #fbe9e3; color: #b85a3e; }
+.lernkarte-titel { flex: 1; font-weight: bold; font-size: 1.1em; }
+.lernkarte-pdf { display: block; color: var(--leise); font-size: .8em; font-weight: normal; margin-top: 2px; }
+.einheit-titel { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 1.25em; }
+.einheit-nummer {
+  flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--akzent-hell); color: var(--akzent); font-weight: bold;
+}
 
 /* Zeitbombe nach der Freischaltung: Spiel über die ganze Seite */
 body.vollbild { overflow: hidden; }

@@ -218,7 +218,45 @@
     });
   }
 
-  // Kapitelseite (Aufbau nach Skizze: Text und Bild oben, drei Kacheln, dann die Einheiten)
+  /*
+    Abstrakte Symbolbilder für die Kacheln der Kapitelseite (symbol: '…' in inhalt.js).
+    Gezeichnet in der Farbe der Kachel (currentColor), Details weiss.
+  */
+  const SYMBOLE = {
+    niveau: { farbe: 'var(--akzent)', svg: `
+      <rect x="6" y="84" width="17" height="28" rx="6" opacity=".22"/>
+      <rect x="29" y="70" width="17" height="42" rx="6" opacity=".38"/>
+      <rect x="52" y="56" width="17" height="56" rx="6" opacity=".55"/>
+      <rect x="75" y="42" width="17" height="70" rx="6" opacity=".75"/>
+      <rect x="98" y="28" width="17" height="84" rx="6"/>
+      <circle cx="30" cy="30" r="20" opacity=".9"/>
+      <path d="M21 30.5l6.5 6.5 12-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` },
+    dossier: { farbe: 'var(--f-1)', svg: `
+      <rect x="30" y="14" width="64" height="86" rx="10" opacity=".3" transform="rotate(-10 62 57)"/>
+      <path d="M26 22a10 10 0 0 1 10-10h38l20 20v68a10 10 0 0 1-10 10H36a10 10 0 0 1-10-10Z"/>
+      <path d="M74 12v14a6 6 0 0 0 6 6h14" fill="#fff" opacity=".45"/>
+      <g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M40 52h40M40 66h40M40 80h24"/></g>` },
+    theorie: { farbe: 'var(--f-2)', svg: `
+      <rect x="22" y="22" width="56" height="76" rx="10" opacity=".25" transform="rotate(-16 50 60)"/>
+      <rect x="42" y="22" width="56" height="76" rx="10" opacity=".45" transform="rotate(14 70 60)"/>
+      <rect x="32" y="20" width="56" height="78" rx="10"/>
+      <circle cx="60" cy="50" r="13" fill="#fff" opacity=".9"/>
+      <path d="M52 74h16M55 84h10" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>` },
+    spiele: { farbe: 'var(--f-3)', svg: `
+      <circle cx="84" cy="34" r="22" opacity=".35"/>
+      <path d="M22 92 46 52l24 40Z" opacity=".55"/>
+      <rect x="50" y="52" width="52" height="52" rx="12" transform="rotate(12 76 78)"/>
+      <g fill="#fff"><circle cx="66" cy="66" r="5"/><circle cx="78" cy="79" r="5"/><circle cx="90" cy="92" r="5"/></g>` },
+    pruefung: { farbe: 'var(--f-4)', svg: `
+      <circle cx="58" cy="62" r="46" opacity=".25"/>
+      <circle cx="58" cy="62" r="31" opacity=".5"/>
+      <circle cx="58" cy="62" r="16"/>
+      <path d="M93 13l5.5 11.5L111 26l-9 8.5 2.2 12.5L93 41l-11.2 6 2.2-12.5-9-8.5 12.5-1.5Z"/>` }
+  };
+  const symbolBild = s => SYMBOLE[s]
+    ? `<span class="kachel-symbol" aria-hidden="true"><svg viewBox="0 0 120 120" fill="currentColor">${SYMBOLE[s].svg}</svg></span>` : '';
+
+  // Kapitelseite (Aufbau nach Skizze: Text und Bild oben, darunter die Kacheln)
   if (seite === 'kapitel') {
     const k = KAPITEL.find(x => x.id === body.dataset.kapitel);
     if (!k) { main.innerHTML = '<p>Dieses Kapitel ist nicht in inhalt.js eingetragen.</p>'; return; }
@@ -226,19 +264,29 @@
     const lk = (lehrer && lehrer.kapitel && lehrer.kapitel[k.id]) || {};
 
     const kachel = c => {
+      const sym = SYMBOLE[c.symbol];
+      const nurKnoepfe = c.blaetter && !c.link;   // mit link: Blätter erst auf der verlinkten Seite
+      const klasse = `kachel${c.gross ? ' gross' : ''}${nurKnoepfe ? ' blaetter' : ''}`;
+      const stil = sym ? ` style="--k:${sym.farbe}"` : '';
+      const bild = symbolBild(c.symbol);
       const kopf = `<span class="kachel-titel">${esc(c.titel)}</span>`;
-      const text = `<span class="kachel-text">${esc(c.text || '')}</span>`;
+      const text = c.text ? `<span class="kachel-text">${esc(c.text)}</span>` : '';
       const loes = loesungChips((lk.kacheln || {})[c.titel]);
-      if (c.blaetter) return `<div class="kachel">${kopf}<div class="chips">${chipLinks(c.blaetter)}${loes}</div></div>`;
-      if (c.link && loes) return `<div class="kachel">${kopf}${text}<div class="chips"><a class="chip" href="${esc(c.link)}"${ziel(c.link)}>Öffnen</a>${loes}</div></div>`;
-      if (c.link) return `<a class="kachel" href="${esc(c.link)}"${ziel(c.link)}>${kopf}${text}</a>`;
-      return `<div class="kachel folgt" aria-disabled="true">${kopf}${text}${folgtMarke}</div>`;
+      const innen = x => `<span class="kachel-inhalt">${x}</span>${bild}`;
+      if (nurKnoepfe) return `<div class="${klasse}"${stil}>${innen(`${kopf}${text}<span class="chips">${chipLinks(c.blaetter)}${loes}</span>`)}</div>`;
+      if (c.link && loes) return `<div class="${klasse}"${stil}>${innen(`${kopf}${text}<span class="chips"><a class="chip" href="${esc(c.link)}"${ziel(c.link)}>Öffnen</a>${loes}</span>`)}</div>`;
+      if (c.link) return `<a class="${klasse}"${stil} href="${esc(c.link)}"${ziel(c.link)}>${innen(`${kopf}${text}${c.gross ? '<span class="kachel-los">Öffnen →</span>' : ''}`)}</a>`;
+      return `<div class="${klasse} folgt"${stil} aria-disabled="true">${innen(`${kopf}${text}${folgtMarke}`)}</div>`;
     };
-    // Aufeinanderfolgende Kacheln mit stapel: true teilen sich eine Spalte (untereinander)
-    let kacheln = '', stapel = [];
-    const stapelAbschliessen = () => { if (stapel.length) kacheln += `<div class="kachel-stapel">${stapel.join('')}</div>`; stapel = []; };
+    // Aufeinanderfolgende Kacheln mit gleichem stapel-Wert (z. B. 1, 2 oder true)
+    // teilen sich eine Spalte und stehen untereinander.
+    let kacheln = '', stapel = [], gruppe = null;
+    const stapelAbschliessen = () => { if (stapel.length) kacheln += `<div class="kachel-stapel">${stapel.join('')}</div>`; stapel = []; gruppe = null; };
     (k.kacheln || []).forEach(c => {
-      if (c.stapel) stapel.push(kachel(c)); else { stapelAbschliessen(); kacheln += kachel(c); }
+      if (c.stapel) {
+        if (c.stapel !== gruppe) stapelAbschliessen();
+        gruppe = c.stapel; stapel.push(kachel(c));
+      } else { stapelAbschliessen(); kacheln += kachel(c); }
     });
     stapelAbschliessen();
 
@@ -256,17 +304,6 @@
         ${km.dokumente ? `<div class="chips">${loesungChips(km.dokumente)}</div>` : ''}
       </section>`;
 
-    const einheiten = (k.einheiten || []).map(e => {
-      const loes = loesungChips((lk.einheiten || {})[e.titel]);
-      return `
-      <section class="karte einheit">
-        <h3>${esc(e.titel)}</h3>
-        ${e.test ? `<div><a class="knopf" href="${esc(e.test)}">Niveautest starten</a></div>` : ''}
-        <div class="chips"><span class="chip-text">Niveaublätter:</span>${chipLinks(e.blaetter)}</div>
-        ${loes ? `<div class="chips"><span class="chip-text">Lösungen:</span>${loes}</div>` : ''}
-      </section>`;
-    }).join('');
-
     main.innerHTML = `
       ${lehrerLeiste()}
       <p class="pfad"><a href="${wurzel}index.html">← Alle Kapitel</a></p>
@@ -283,10 +320,68 @@
       </div>
 
       <div class="kacheln">${kacheln}</div>
-      ${kommentar}
+      ${kommentar}`;
+  }
 
-      <h2 class="nur-vorlesen">Niveautests und Niveaublätter</h2>
-      ${einheiten}`;
+  // Niveautests eines Kapitels (niveautests/index.html): je Einheit Test, Niveaublätter, Lösungen
+  if (seite === 'niveautests') {
+    const k = KAPITEL.find(x => x.id === body.dataset.kapitel);
+    if (!k) { main.innerHTML = '<p>Dieses Kapitel ist nicht in inhalt.js eingetragen.</p>'; return; }
+    document.title = `Niveautests – Kapitel ${k.nummer}: ${k.titel} – Mathefenster`;
+    const lk = (lehrer && lehrer.kapitel && lehrer.kapitel[k.id]) || {};
+    const pfad = p => '../' + p;   // Pfade in inhalt.js gelten ab dem Kapitelordner
+    const einheiten = (k.einheiten || []).map((e, i) => {
+      const loes = loesungChips((lk.einheiten || {})[e.titel]);
+      return `
+      <section class="karte einheit">
+        <h2 class="einheit-titel"><span class="einheit-nummer" aria-hidden="true">${e.test ? i + 1 : '+'}</span>${esc(e.titel)}</h2>
+        ${e.test ? `<div><a class="knopf" href="${esc(pfad(e.test))}">Niveautest starten</a></div>` : ''}
+        <div class="chips"><span class="chip-text">Niveaublätter:</span>${chipLinks((e.blaetter || []).map(b => ({ ...b, datei: pfad(b.datei) })))}</div>
+        ${loes ? `<div class="chips nicht-drucken"><span class="chip-text">Lösungen:</span>${loes}</div>` : ''}
+      </section>`;
+    }).join('');
+    main.innerHTML = `
+      ${lehrerLeiste()}
+      <p class="pfad"><a href="../index.html">← Kapitel ${k.nummer}: ${esc(k.titel)}</a></p>
+      <div class="seiten-kopf" style="--k:${SYMBOLE.niveau.farbe}">
+        <div>
+          <h1>Niveautests</h1>
+          <p class="unterzeile">Kapitel ${k.nummer}: ${esc(k.titel)}. Mach den Test zu deiner Einheit. Am Schluss siehst du, welches Niveaublatt zu dir passt.</p>
+        </div>
+        ${symbolBild('niveau')}
+      </div>
+      ${einheiten || '<p>Hier folgen bald Niveautests.</p>'}`;
+  }
+
+  // Lernkarten eines Kapitels (lernkarten/index.html): die Blätter der Kachel mit symbol: 'theorie'
+  if (seite === 'lernkarten') {
+    const k = KAPITEL.find(x => x.id === body.dataset.kapitel);
+    if (!k) { main.innerHTML = '<p>Dieses Kapitel ist nicht in inhalt.js eingetragen.</p>'; return; }
+    const c = (k.kacheln || []).find(x => x.symbol === 'theorie') || {};
+    const titel = c.titel || 'Theorie: Lernkarten';
+    document.title = `${titel} – Kapitel ${k.nummer}: ${k.titel} – Mathefenster`;
+    const lk = (lehrer && lehrer.kapitel && lehrer.kapitel[k.id]) || {};
+    const loes = loesungChips((lk.kacheln || {})[titel]);
+    const karten = (c.blaetter || []).map((b, i) => {
+      const m = String(b.text).match(/^(\d+)\s+(.*)$/);
+      return `
+        <a class="karte lernkarte" href="${esc('../' + b.datei)}" target="_blank" rel="noopener">
+          <span class="einheit-nummer" aria-hidden="true">${m ? m[1] : i + 1}</span>
+          <span class="lernkarte-titel">${esc(m ? m[2] : b.text)}<span class="lernkarte-pdf">Lernkarte als PDF öffnen</span></span>
+        </a>`;
+    }).join('');
+    main.innerHTML = `
+      ${lehrerLeiste()}
+      <p class="pfad"><a href="../index.html">← Kapitel ${k.nummer}: ${esc(k.titel)}</a></p>
+      <div class="seiten-kopf" style="--k:${SYMBOLE.theorie.farbe}">
+        <div>
+          <h1>${esc(titel)}</h1>
+          <p class="unterzeile">Kapitel ${k.nummer}: ${esc(k.titel)}. ${esc(c.text || '')}</p>
+        </div>
+        ${symbolBild('theorie')}
+      </div>
+      <div class="lernkarten" style="--k:${SYMBOLE.theorie.farbe}">${karten || '<p>Hier folgen bald Lernkarten.</p>'}</div>
+      ${loes ? `<div class="chips nicht-drucken"><span class="chip-text">Lösungen:</span>${loes}</div>` : ''}`;
   }
 
   // Spiele und Simulationen eines Kapitels: Vorschaukarten mit Bild, Titel und einem Satz

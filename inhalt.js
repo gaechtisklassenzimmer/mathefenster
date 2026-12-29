@@ -44,19 +44,24 @@ const KAPITEL = [
 
     // Kacheln unter dem Bild. Entweder  link: '…'  (ganze Kachel klickbar)
     // oder  blaetter: [ … ]  (mehrere Knöpfe in der Kachel). link: '' = folgt.
-    // Kacheln mit  stapel: true  stehen untereinander in einer gemeinsamen Spalte.
+    // gross: true = grosse Kachel links. Kacheln mit gleichem  stapel: 1  (bzw. 2)
+    // stehen untereinander in einer gemeinsamen Spalte.
+    // symbol (Bild und Farbe): niveau, dossier, theorie, spiele, pruefung
+    // Die Lernkarten (Kachel mit symbol: 'theorie') erscheinen auf lernkarten/index.html.
     kacheln: [
-      { titel: 'Dossier', text: 'Das Heft zum Kapitel', link: 'blaetter/dossier.pdf' },
-      { titel: 'Theorie: Lernkarten', blaetter: [
+      { titel: 'Niveautests', text: 'Zu jeder Einheit ein Test und die passenden Niveaublätter', link: 'niveautests/index.html', gross: true, symbol: 'niveau' },
+      { titel: 'Dossier', text: 'Das Heft zum Kapitel', link: 'blaetter/dossier.pdf', stapel: 1, symbol: 'dossier' },
+      { titel: 'Theorie: Lernkarten', text: 'Die wichtigsten Regeln und Beispiele zum Nachschlagen', link: 'lernkarten/index.html', blaetter: [
         { text: '1 Brüche verstehen', datei: 'blaetter/lernkarte-1.pdf' },
         { text: '2 Vergleichen und umwandeln', datei: 'blaetter/lernkarte-2.pdf' },
         { text: '3 Rechnen mit Brüchen', datei: 'blaetter/lernkarte-3.pdf' }
-      ] },
-      { titel: 'Spiele-Links', text: 'Online üben mit Spielen', link: '', stapel: true },
-      { titel: 'Prüfungsvorbereitung', text: 'Fit für den Test: üben und Sterne sammeln', link: 'pruefung/fit-fuer-den-test.html', stapel: true }
+      ], stapel: 1, symbol: 'theorie' },
+      { titel: 'Spiele-Links', text: 'Online üben mit Spielen', link: '', stapel: 2, symbol: 'spiele' },
+      { titel: 'Prüfungsvorbereitung', text: 'Fit für den Test: üben und Sterne sammeln', link: 'pruefung/fit-fuer-den-test.html', stapel: 2, symbol: 'pruefung' }
     ],
 
-    // Einheiten: Niveautest (test) und Niveaublätter. Ohne test erscheint kein Testknopf.
+    // Einheiten: erscheinen auf der Seite niveautests/index.html (Kachel «Niveautests»).
+    // Niveautest (test) und Niveaublätter. Ohne test erscheint kein Testknopf.
     einheiten: [
       { titel: 'Einheit 1: Erweitern und kürzen', test: 'niveautests/niveautest-1.html', blaetter: niveaus('blaetter/ab1-niveau-#.pdf') },
       { titel: 'Einheit 2: Vergleichen und umwandeln', test: 'niveautests/niveautest-2.html', blaetter: niveaus('blaetter/ab2-niveau-#.pdf') },
@@ -82,14 +87,15 @@ const KAPITEL = [
     bild: 'bild.jpg',
     bildText: 'Balkenwaage im Gleichgewicht: links drei Boxen mit x und zwei Kugeln, rechts eine Box mit x und zehn Kugeln, darüber die Gleichung 3x + 2 = x + 10.',
     kacheln: [
-      { titel: 'Dossier', text: 'Das Heft zum Kapitel', link: 'blaetter/dossier.pdf' },
-      { titel: 'Theorie: Lernkarten', blaetter: [
+      { titel: 'Niveautests', text: 'Zu jeder Einheit ein Test und die passenden Niveaublätter', link: 'niveautests/index.html', gross: true, symbol: 'niveau' },
+      { titel: 'Dossier', text: 'Das Heft zum Kapitel', link: 'blaetter/dossier.pdf', stapel: 1, symbol: 'dossier' },
+      { titel: 'Theorie: Lernkarten', text: 'Die wichtigsten Regeln und Beispiele zum Nachschlagen', link: 'lernkarten/index.html', blaetter: [
         { text: '1 Termumformung', datei: 'blaetter/lernkarte-1.pdf' },
         { text: '2 x auf beiden Seiten', datei: 'blaetter/lernkarte-2.pdf' },
         { text: '3 Gleichungen aufstellen', datei: 'blaetter/lernkarte-3.pdf' }
-      ] },
-      { titel: 'Spiele und Simulationen', text: 'Waage, Fehlerdetektiv, Eule, Domino und Zeitbombe', link: 'spiele/index.html', stapel: true },
-      { titel: 'Prüfungsvorbereitung', text: 'Übungen vor der Prüfung', link: '', stapel: true }
+      ], stapel: 1, symbol: 'theorie' },
+      { titel: 'Spiele und Simulationen', text: 'Waage, Fehlerdetektiv, Eule, Domino und Zeitbombe', link: 'spiele/index.html', stapel: 2, symbol: 'spiele' },
+      { titel: 'Prüfungsvorbereitung', text: 'Übungen vor der Prüfung', link: '', stapel: 2, symbol: 'pruefung' }
     ],
     // Seite «Spiele und Simulationen» (spiele/index.html). bild = Vorschau 800 × 500.
     // lp: true = kleiner «LP»-Kleber: wird von der Lehrperson gestartet.
